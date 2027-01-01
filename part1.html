@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>小青原・學級裁判（DR2 高還原 UI 版）</title>
+  <style>
+    :root {
+      --dr-red: #e83e4a;      /* 圖1的紅橘粉橫條色 */
+      --dr-pink: #ff2e88;     /* 亮粉紅細邊線 */
+      --dr-blue: #3b5998;     /* 上方跑馬燈底色感 */
+      --dr-cyan: #7be2ff;     /* CLASS TRIAL 文字色 */
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #111520;
+      color: #fff;
+      font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+      height: 100vh;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* 背景：模擬學級裁判廳的深藍棕氛圍 */
+    #stage-bg {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 45%, #243b55 0%, #141e30 60%, #0b0e16 100%);
+      z-index: 0;
+    }
+
+    /* ================= 1. 頂部標題列與跑馬燈 ================= */
+    #top-bar {
+      position: fixed;
+      top: 18px;
+      left: 0;
+      width: 100%;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      z-index: 20;
+      background: rgba(15, 25, 55, 0.72);
+      border-top: 2px solid rgba(123, 226, 255, 0.5);
+      border-bottom: 2px solid rgba(123, 226, 255, 0.5);
+      overflow: hidden;
+    }
+
+    /* 左上角 CASE 01 黑框 */
+    #case-badge {
+      background: #0a0a0d;
+      color: #fff;
+      height: 100%;
+      padding: 0 22px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: "Courier New", monospace;
+      font-weight: 900;
+      font-size: 1.25rem;
+      letter-spacing: 2px;
+      border-right: 3px solid #fff;
+      z-index: 22;
+      flex-shrink: 0;
+    }
+
+    #case-badge span.num {
+      color: #ff3b3b;
+      font-size: 1.4rem;
+    }
+
+    /* CLASS TRIAL 跑馬燈 */
+    #marquee-wrap {
+      flex: 1;
+      overflow: hidden;
+      white-space: nowrap;
+      position: relative;
+    }
+
+    #marquee-text {
+      display: inline-block;
+      font-family: "Arial Black", sans-serif;
+      font-size: 1.7rem;
+      letter-spacing: 6px;
+      color: rgba(130, 210, 255, 0.55);
+      text-shadow: 0 0 8px rgba(0, 195, 255, 0.4);
+      animation: scrollMarquee 16s linear infinite;
+    }
+
+    @keyframes scrollMarquee {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    /* 右上角：計槓（正字）HUD */
+    #tally-hud {
+      position: fixed;
+      top: 14px;
+      right: 20px;
+      background: rgba(10, 10, 14, 0.88);
+      border: 2px solid #fff;
+      padding: 6px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 25;
+      box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.6);
+    }
+
+    #tally-hud .label {
+      font-size: 0.85rem;
+      color: #ffd600;
+      font-weight: 900;
+      letter-spacing: 2px;
+    }
+
+    #zheng-svg {
+      width: 36px;
+      height: 36px;
+    }
+
+    .stroke {
+      stroke: rgba(255, 255, 255, 0.2);
+      stroke-width: 8;
+      stroke-linecap: square;
+    }
+
+    .stroke.active {
+      stroke: var(--dr-pink);
+      filter: drop-shadow(0 0 4px var(--dr-pink));
+    }
+
+    /* ================= 2. 中央角色立繪區 ================= */
+    #character-stage {
+      position: fixed;
+      bottom: 185px;
+      left: 50%;
+      transform: translateX(-42%);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    #main-sprite {
+      font-size: 13rem;
+      filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.85));
+      transition: transform 0.2s;
+    }
+
+    .sprite-pop {
+      animation: popUp 0.22s ease;
+    }
+
+    @keyframes popUp {
+      0% { transform: translateY(10px) scale(0.98); }
+      60% { transform: translateY(-6px) scale(1.02); }
+      100% { transform: translateY(0) scale(1); }
+    }
+
+    /* ================= 3. 底部 UI：大頭貼＋紅橫條＋棋盤格對話框 ================= */
+    #bottom-ui {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      z-index: 15;
+    }
+
+    /* 左側大頭貼框（壓在紅橫條上方，像圖1一樣） */
+    #portrait-box {
+      position: absolute;
+      left: 0;
+      bottom: 180px; /* 剛好接在紅橫條上方 */
+      width: 175px;
+      height: 245px;
+      background: #e8e8e8;
+      border: 4px solid #fff;
+      border-left: none;
+      border-bottom: none;
+      box-shadow: 4px -2px 15px rgba(0, 0, 0, 0.6);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      z-index: 18;
+    }
+
+    #portrait-emoji {
+      font-size: 6.5rem;
+      filter: drop-shadow(2px 4px 0 rgba(0, 0, 0, 0.25));
+    }
+
+    /* 名字紅橘色橫條 */
+    #name-bar {
+      width: 100%;
+      height: 40px;
+      background: var(--dr-red);
+      border-top: 2px solid #fff;
+      border-bottom: 4px solid var(--dr-pink);
+      display: flex;
+      align-items: center;
+      padding-left: 22px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+    }
+
+    #speaker-name {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 6px;
+      color: #fff;
+      text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.45);
+    }
+
+    /* 半透明黑底 + 左側淡棋盤格對話框 */
+    #dialogue-box {
+      width: 100%;
+      height: 140px;
+      background-color: rgba(8, 10, 14, 0.88);
+      background-image:
+        linear-gradient(45deg, rgba(255, 255, 255, 0.05) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(255, 255, 255, 0.05) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.05) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.05) 75%);
+      background-size: 40px 40px;
+      background-position: 0 0, 0 20px, 20px -20px, -20px 0px;
+      padding: 22px 60px 20px 36px;
+      position: relative;
+      cursor: pointer;
+    }
+
+    #dialogue-text {
+      font-size: 1.45rem;
+      line-height: 1.6;
+      letter-spacing: 1px;
+      color: #f5f5f5;
+      text-shadow: 1px 1px 3px #000;
+    }
+
+    #dialogue-text .hl {
+      color: #ffd600;
+      font-weight: bold;
+    }
+
+    /* 右下角小滑鼠圖示（參考圖1） */
+    #next-cursor {
+      position: absolute;
+      right: 26px;
+      bottom: 20px;
+      width: 18px;
+      height: 26px;
+      background: #ff3b1f;
+      border-radius: 9px;
+      border: 2px solid #fff;
+      box-shadow: 0 0 8px rgba(255, 59, 31, 0.8);
+      animation: pulseCursor 0.8s infinite alternate;
+    }
+
+    #next-cursor::after {
+      content: "";
+      position: absolute;
+      top: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 2px;
+      height: 7px;
+      background: #fff;
+    }
+
+    @keyframes pulseCursor {
+      from { transform: translateY(0); opacity: 1; }
+      to { transform: translateY(-4px); opacity: 0.65; }
+    }
+
+    /* 手機版寬度微調 */
+    @media (max-width: 640px) {
+      #portrait-box {
+        width: 115px;
+        height: 155px;
+      }
+      #portrait-emoji { font-size: 4rem; }
+      #main-sprite { font-size: 8.5rem; }
+      #dialogue-text { font-size: 1.15rem; }
+      #dialogue-box { padding: 18px 46px 16px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="stage-bg"></div>
+
+  <!-- 頂部列：CASE 標籤 + CLASS TRIAL 跑馬燈 -->
+  <div id="top-bar">
+    <div id="case-badge">CASE <span class="num">01</span></div>
+    <div id="marquee-wrap">
+      <div id="marquee-text">
+        CLASS TRIAL &nbsp; CLASS TRIAL &nbsp; CLASS TRIAL &nbsp; CLASS TRIAL &nbsp; CLASS TRIAL &nbsp; CLASS TRIAL &nbsp;
+      </div>
+    </div>
+  </div>
+
+  <!-- 右上角計槓區 -->
+  <div id="tally-hud">
+    <div class="label">計槓</div>
+    <svg id="zheng-svg" viewBox="0 0 100 100">
+      <line id="s1" class="stroke" x1="15" y1="20" x2="85" y2="20" />
+      <line id="s2" class="stroke" x1="50" y1="20" x2="50" y2="85" />
+      <line id="s3" class="stroke" x1="50" y1="50" x2="80" y2="50" />
+      <line id="s4" class="stroke" x1="25" y1="45" x2="25" y2="85" />
+      <line id="s5" class="stroke" x1="10" y1="85" x2="90" y2="85" />
+    </svg>
+  </div>
+
+  <!-- 中央角色立繪 -->
+  <div id="character-stage">
+    <div id="main-sprite">😎</div>
+  </div>
+
+  <!-- 底部對話介面 -->
+  <div id="bottom-ui">
+    <!-- 左下角大頭貼框 -->
+    <div id="portrait-box">
+      <div id="portrait-emoji">😎</div>
+    </div>
+
+    <!-- 名字橫條 -->
+    <div id="name-bar">
+      <span id="speaker-name">小青原</span>
+    </div>
+
+    <!-- 棋盤格對話框（點擊推進劇情） -->
+    <div id="dialogue-box" onclick="nextLine()">
+      <div id="dialogue-text"></div>
+      <div id="next-cursor"></div>
+    </div>
+  </div>
+
+  <script>
+    // ============================================================
+    // ✏️ 這裡可以自由修改台詞！
+    //    speaker: 說話者名字
+    //    emoji: 大頭貼與立繪圖案（之後有圖片可以直接換成 <img>）
+    //    text: 對話內容
+    // ============================================================
+    const scriptData = [
+      {
+        speaker: "小青原",
+        emoji: "😎",
+        text: "嗯，那我很清楚了！我也不跟你們吹噓了，今天這堂課將會是我們遇見以來<span class='hl'>最重要的一堂課</span>！"
+      },
+      {
+        speaker: "小青原",
+        emoji: "😏",
+        text: "老規矩，如果我有講錯或算錯，一樣幫我<span class='hl'>計一槓</span>。"
+      },
+      {
+        speaker: "小青原",
+        emoji: "🥤",
+        text: "只要集滿一個「<span class='hl'>正</span>」字，我就請全班喝飲料！"
+      },
+      {
+        speaker: "全班",
+        emoji: "🔥",
+        text: "（全員眼神發亮）好耶！！今天一定要讓他請客！"
+      }
+    ];
+
+    let currentIndex = 0;
+
+    function renderLine() {
+      const line = scriptData[currentIndex];
+      document.getElementById("speaker-name").textContent = line.speaker;
+      document.getElementById("portrait-emoji").textContent = line.emoji;
+      document.getElementById("dialogue-text").innerHTML = line.text;
+
+      const sprite = document.getElementById("main-sprite");
+      sprite.textContent = line.emoji;
+      sprite.classList.remove("sprite-pop");
+      void sprite.offsetWidth;
+      sprite.classList.add("sprite-pop");
+    }
+
+    function nextLine() {
+      currentIndex++;
+      if (currentIndex >= scriptData.length) {
+        currentIndex = 0; // 目前先循環播放方便你看效果
+      }
+      renderLine();
+    }
+
+    renderLine();
+  </script>
+
+</body>
+</html>
