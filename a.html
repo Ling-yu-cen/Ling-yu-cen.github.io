@@ -1,11 +1,345 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="utf-8">
-        <title>located in: Amphoreus...</title>
-    </head>
-    <body>
-        <h1>''see you tomorrow...''</h1>
-    </body>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>小青原・計槓學級裁判（Part 1 開庭）</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #0d0d12;
+      color: #ffffff;
+      font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      user-select: none;
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(255, 0, 128, 0.15), transparent 40%),
+        radial-gradient(circle at 80% 80%, rgba(0, 229, 255, 0.12), transparent 40%);
+    }
+
+    /* 標題畫面 */
+    #title-screen {
+      text-align: center;
+      animation: fadeIn 0.8s ease;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #ff007f;
+      color: #fff;
+      font-weight: bold;
+      padding: 4px 14px;
+      font-size: 14px;
+      letter-spacing: 2px;
+      transform: skewX(-12deg);
+      margin-bottom: 16px;
+    }
+
+    #title-screen h1 {
+      font-size: clamp(2rem, 6vw, 4rem);
+      font-weight: 900;
+      letter-spacing: 4px;
+      text-shadow: 4px 4px 0px #ff007f, -2px -2px 0px #00e5ff;
+      margin-bottom: 12px;
+    }
+
+    #title-screen p {
+      color: #ccc;
+      margin-bottom: 36px;
+      font-size: 1.1rem;
+    }
+
+    .btn-start {
+      background: #ffd600;
+      color: #000;
+      border: none;
+      padding: 14px 40px;
+      font-size: 1.3rem;
+      font-weight: 900;
+      cursor: pointer;
+      transform: skewX(-12deg);
+      box-shadow: 6px 6px 0px #ff007f;
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+
+    .btn-start:hover {
+      transform: skewX(-12deg) scale(1.05);
+      box-shadow: 8px 8px 0px #00e5ff;
+    }
+
+    .btn-start:active {
+      transform: skewX(-12deg) scale(0.98);
+    }
+
+    /* 遊戲對話畫面（開庭） */
+    #game-screen {
+      display: none;
+      width: 100%;
+      height: 100%;
+      position: relative;
+      cursor: pointer;
+    }
+
+    /* 右上角：計槓區（正字預留區） */
+    #tally-box {
+      position: absolute;
+      top: 20px;
+      right: 24px;
+      background: rgba(0, 0, 0, 0.8);
+      border: 2px solid #ff007f;
+      padding: 10px 20px;
+      transform: skewX(-10deg);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 4px 4px 0 rgba(255, 0, 127, 0.4);
+    }
+
+    #tally-label {
+      font-size: 0.95rem;
+      color: #ffd600;
+      font-weight: bold;
+    }
+
+    #tally-count {
+      font-size: 1.5rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+    }
+
+    /* 中央角色佔位區（以後可以放你畫的小青原立繪圖片） */
+    #character-area {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -62%);
+      text-align: center;
+    }
+
+    .avatar-placeholder {
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      border: 4px solid #00e5ff;
+      background: rgba(255, 255, 255, 0.08);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 4rem;
+      margin: 0 auto 12px;
+      box-shadow: 0 0 25px rgba(0, 229, 255, 0.4);
+    }
+
+    /* 下方對話框 */
+    #dialogue-container {
+      position: absolute;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(92%, 860px);
+    }
+
+    #speaker-name {
+      display: inline-block;
+      background: #ff007f;
+      color: #fff;
+      font-weight: 900;
+      font-size: 1.2rem;
+      padding: 6px 24px;
+      transform: skewX(-12deg);
+      margin-left: 16px;
+      margin-bottom: -6px;
+      position: relative;
+      z-index: 2;
+      box-shadow: 3px 3px 0 #000;
+    }
+
+    #dialogue-box {
+      background: rgba(15, 15, 25, 0.92);
+      border: 3px solid #fff;
+      border-left: 8px solid #ffd600;
+      padding: 26px 30px;
+      min-height: 130px;
+      font-size: 1.25rem;
+      line-height: 1.7;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+      position: relative;
+    }
+
+    #dialogue-box .highlight {
+      color: #ffd600;
+      font-weight: bold;
+    }
+
+    #next-indicator {
+      position: absolute;
+      bottom: 12px;
+      right: 18px;
+      color: #ff007f;
+      font-size: 1rem;
+      font-weight: bold;
+      animation: bounce 0.8s infinite alternate;
+    }
+
+    /* Part 1 結束畫面 */
+    #end-part1 {
+      display: none;
+      text-align: center;
+      animation: fadeIn 0.6s ease;
+    }
+
+    #end-part1 h2 {
+      font-size: 2rem;
+      color: #ffd600;
+      margin-bottom: 12px;
+    }
+
+    #end-part1 p {
+      color: #ddd;
+      margin-bottom: 24px;
+      font-size: 1.1rem;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes bounce {
+      from { transform: translateY(0); }
+      to { transform: translateY(-5px); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 標題畫面 -->
+  <div id="title-screen">
+    <div class="badge">NONSTOP DEBATE / 學級裁判</div>
+    <h1>小青原・計槓裁判</h1>
+    <p>目標：抓出破綻，集滿一個「正」字請飲料！</p>
+    <button class="btn-start" onclick="startGame()">開庭！</button>
+  </div>
+
+  <!-- 遊戲對話畫面（開庭） -->
+  <div id="game-screen" onclick="nextLine()">
+    <!-- 右上角計槓區 -->
+    <div id="tally-box">
+      <span id="tally-label">目前計槓</span>
+      <span id="tally-count">0 / 5</span>
+    </div>
+
+    <!-- 中央角色區 -->
+    <div id="character-area">
+      <div class="avatar-placeholder" id="char-emoji">👨‍🏫</div>
+    </div>
+
+    <!-- 下方對話框 -->
+    <div id="dialogue-container">
+      <div id="speaker-name">小青原</div>
+      <div id="dialogue-box">
+        <span id="dialogue-text"></span>
+        <div id="next-indicator">▼ 點擊繼續</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Part 1 結束提示 -->
+  <div id="end-part1">
+    <h2>開庭結束！</h2>
+    <p>接下來就要進入「第一槓：無休止議論」了！</p>
+    <button class="btn-start" onclick="restartPart1()">重看一次開庭</button>
+  </div>
+
+  <script>
+    // ============================================================
+    // ✏️ 你只要修改這裡的「scriptData」就可以改台詞！
+    //    speaker: 說話的人
+    //    emoji: 中央顯示的圖案（之後可以換成圖片）
+    //    text: 台詞（可以用 <span class="highlight">重點</span> 標成黃色）
+    //    color: 名字框的顏色（例如 #ff007f 粉紅、#00e5ff 藍色）
+    // ============================================================
+    const scriptData = [
+      {
+        speaker: "旁白",
+        emoji: "🔔",
+        color: "#00e5ff",
+        text: "上課鐘響，今天的數學學級裁判正式開庭……"
+      },
+      {
+        speaker: "小青原",
+        emoji: "😎",
+        color: "#ff007f",
+        text: "我也不跟你們吹噓了，今天這堂課將會是我們遇見以來<span class='highlight'>最重要的一堂課</span>！"
+      },
+      {
+        speaker: "小青原",
+        emoji: "😏",
+        color: "#ff007f",
+        text: "老規矩，如果我有講錯或算錯，一樣幫我<span class='highlight'>計一槓</span>。"
+      },
+      {
+        speaker: "小青原",
+        emoji: "🥤",
+        color: "#ff007f",
+        text: "只要集滿一個「<span class='highlight'>正</span>」字（5 槓），我就請全班喝飲料！"
+      },
+      {
+        speaker: "全班",
+        emoji: "🔥",
+        color: "#ffd600",
+        text: "（全員眼神發亮）好耶！！今天一定要讓他請客！"
+      },
+      {
+        speaker: "旁白",
+        emoji: "⚔️",
+        color: "#00e5ff",
+        text: "準備好了嗎？第一場「無休止議論」即將開始——"
+      }
+    ];
+
+    let currentIndex = 0;
+
+    function startGame() {
+      document.getElementById("title-screen").style.display = "none";
+      document.getElementById("end-part1").style.display = "none";
+      document.getElementById("game-screen").style.display = "block";
+      currentIndex = 0;
+      renderLine();
+    }
+
+    function renderLine() {
+      const line = scriptData[currentIndex];
+      document.getElementById("speaker-name").textContent = line.speaker;
+      document.getElementById("speaker-name").style.backgroundColor = line.color;
+      document.getElementById("char-emoji").textContent = line.emoji;
+      document.getElementById("dialogue-text").innerHTML = line.text;
+    }
+
+    function nextLine() {
+      currentIndex++;
+      if (currentIndex < scriptData.length) {
+        renderLine();
+      } else {
+        document.getElementById("game-screen").style.display = "none";
+        document.getElementById("end-part1").style.display = "block";
+      }
+    }
+
+    function restartPart1() {
+      startGame();
+    }
+  </script>
+
+</body>
 </html>
----C Y R E N E---
