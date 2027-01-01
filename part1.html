@@ -4,20 +4,22 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>小青原・數學裁判：多項式</title>
-  <!-- 載入毛筆書法字體（做「數學裁判／開庭！」用） -->
+  <!-- 載入毛筆書法字體 -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
   <style>
     :root {
-      /* 直接從你提供的圖1吸取的精準色票 */
-      --bar-red: #df4339;        /* 名字紅橘橫條 */
-      --bar-pink-line: #f42b78;  /* 橫條下緣粉紅細線 */
-      --top-blue-bg: rgba(26, 40, 82, 0.82); /* 頂部 CLASS TRIAL 藍底 */
-      --top-cyan-text: #5ea7eb;  /* CLASS TRIAL 字色 */
-      --dialog-bg: rgba(18, 19, 17, 0.90);   /* 對話框深黑底 */
-      --cursor-orange: #e83d14;  /* 右下角小滑鼠橘紅 */
-      --splash-red: #d91408;     /* 開庭毛筆血紅色 */
+      /* 從你提供的 DR2 截圖吸色 */
+      --bar-red: #df4339;
+      --bar-pink-line: #f42b78;
+      --top-blue-bg: rgba(26, 40, 82, 0.86);
+      --top-cyan-text: #5ea7eb;
+      --dialog-bg: rgba(18, 19, 17, 0.92);
+      --cursor-orange: #e83d14;
+      --splash-red: #d91408;
+      --board-green: #1e3b2f;
+      --board-wood: #6e4a2e;
     }
 
     * {
@@ -36,7 +38,7 @@
     }
 
     /* ================================================================
-       開場：毛筆大字「數學裁判 / 開庭！」（參考圖4）
+       開場：毛筆大字「數學裁判 / 開庭！」＋ 不規則噴濺紅墨水
        ================================================================ */
     #intro-screen {
       position: fixed;
@@ -50,28 +52,13 @@
       overflow: hidden;
     }
 
-    /* 紅墨水飛濺背景 */
-    .ink-splatter {
+    /* 用 SVG 畫出真正的噴濺墨水（不是模糊紅暈） */
+    #splatter-svg {
       position: absolute;
       inset: 0;
-      background-image:
-        radial-gradient(circle at 12% 18%, var(--splash-red) 0%, transparent 4.5%),
-        radial-gradient(circle at 8% 35%, var(--splash-red) 0%, transparent 2.8%),
-        radial-gradient(circle at 18% 82%, var(--splash-red) 0%, transparent 5%),
-        radial-gradient(circle at 28% 88%, var(--splash-red) 0%, transparent 2.2%),
-        radial-gradient(circle at 85% 15%, var(--splash-red) 0%, transparent 4%),
-        radial-gradient(circle at 92% 30%, var(--splash-red) 0%, transparent 5.5%),
-        radial-gradient(circle at 80% 78%, var(--splash-red) 0%, transparent 3.5%),
-        radial-gradient(circle at 90% 85%, var(--splash-red) 0%, transparent 6%),
-        radial-gradient(circle at 5% 65%, var(--splash-red) 0%, transparent 3.2%),
-        radial-gradient(circle at 70% 10%, var(--splash-red) 0%, transparent 2.5%);
-      opacity: 0.92;
-      animation: splatterPulse 2.5s ease-in-out infinite alternate;
-    }
-
-    @keyframes splatterPulse {
-      from { transform: scale(1); }
-      to { transform: scale(1.03); }
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
     }
 
     .intro-title-wrap {
@@ -81,89 +68,117 @@
       align-items: center;
       width: 100%;
       height: 100%;
+      z-index: 2;
     }
 
-    /* 底層血紅色大字：數學裁判 */
-    .brush-bg-text {
+    /* 底層血紅大字：數學裁判（一個一個字砸下來） */
+    .brush-bg-group {
+      display: flex;
+      gap: 0.02em;
       font-family: "Ma Shan Zheng", "KaiTi", "DFKai-SB", serif;
-      font-size: clamp(6rem, 22vw, 18rem);
+      font-size: clamp(5.5rem, 20vw, 17rem);
       color: var(--splash-red);
-      letter-spacing: 0.04em;
-      white-space: nowrap;
       line-height: 1;
-      text-shadow: 0 0 25px rgba(217, 20, 8, 0.5);
-      animation: slamBg 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      text-shadow: 0 0 12px rgba(217, 20, 8, 0.35);
     }
 
-    /* 上層白色傾斜毛筆大字：開庭！ */
-    .brush-fg-text {
+    .bg-char {
+      display: inline-block;
+      opacity: 0;
+      animation: slamChar 0.32s cubic-bezier(0.2, 1.3, 0.4, 1) forwards;
+    }
+    .bg-char:nth-child(1) { animation-delay: 0.1s; transform-origin: center; }
+    .bg-char:nth-child(2) { animation-delay: 0.28s; transform-origin: center; }
+    .bg-char:nth-child(3) { animation-delay: 0.46s; transform-origin: center; }
+    .bg-char:nth-child(4) { animation-delay: 0.64s; transform-origin: center; }
+
+    /* 上層白色毛筆大字：開庭！（接在後面用力砸上來） */
+    .brush-fg-group {
       position: absolute;
+      display: flex;
       font-family: "Ma Shan Zheng", "KaiTi", "DFKai-SB", serif;
-      font-size: clamp(5.5rem, 20vw, 15.5rem);
+      font-size: clamp(5rem, 19vw, 15.5rem);
       color: #ffffff;
       transform: rotate(-8deg);
-      letter-spacing: 0.02em;
-      white-space: nowrap;
       text-shadow:
         6px 6px 0 #000,
         -4px -4px 0 #000,
         4px -4px 0 #000,
-        -4px 4px 0 #000,
-        0 10px 30px rgba(0, 0, 0, 0.9);
-      animation: slamFg 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.25s both;
+        -4px 4px 0 #000;
     }
 
-    @keyframes slamBg {
-      from { opacity: 0; transform: scale(1.35); }
-      to { opacity: 1; transform: scale(1); }
+    .fg-char {
+      display: inline-block;
+      opacity: 0;
+      animation: slamFgChar 0.34s cubic-bezier(0.15, 1.4, 0.35, 1) forwards;
+    }
+    .fg-char:nth-child(1) { animation-delay: 1.05s; }
+    .fg-char:nth-child(2) { animation-delay: 1.25s; }
+    .fg-char:nth-child(3) { animation-delay: 1.42s; }
+
+    @keyframes slamChar {
+      0% { opacity: 0; transform: scale(2.4) rotate(-8deg); }
+      70% { opacity: 1; transform: scale(0.92) rotate(2deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0deg); }
     }
 
-    @keyframes slamFg {
-      0% { opacity: 0; transform: rotate(-14deg) scale(2.2); }
-      70% { opacity: 1; transform: rotate(-7deg) scale(0.95); }
-      100% { opacity: 1; transform: rotate(-8deg) scale(1); }
+    @keyframes slamFgChar {
+      0% { opacity: 0; transform: scale(2.8) translateY(-40px); }
+      65% { opacity: 1; transform: scale(0.9) translateY(6px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* 畫面微震效果 */
+    .screen-shake {
+      animation: shakeImpact 0.25s ease;
+    }
+    @keyframes shakeImpact {
+      0% { transform: translate(0, 0); }
+      25% { transform: translate(-8px, 6px); }
+      50% { transform: translate(7px, -5px); }
+      75% { transform: translate(-4px, 3px); }
+      100% { transform: translate(0, 0); }
     }
 
     #intro-hint {
       position: absolute;
-      bottom: 34px;
+      bottom: 32px;
+      z-index: 5;
       font-size: 1rem;
       letter-spacing: 4px;
-      color: rgba(255, 255, 255, 0.85);
-      background: rgba(0, 0, 0, 0.6);
-      padding: 6px 18px;
+      color: rgba(255, 255, 255, 0.9);
+      background: rgba(0, 0, 0, 0.72);
+      padding: 6px 20px;
       border-bottom: 2px solid var(--splash-red);
-      animation: blinkHint 1s infinite alternate;
+      opacity: 0;
+      animation: showHint 0.5s ease 1.7s forwards, blinkHint 1s infinite alternate 2.2s;
     }
 
-    @keyframes blinkHint {
-      from { opacity: 1; }
-      to { opacity: 0.35; }
-    }
+    @keyframes showHint { to { opacity: 1; } }
+    @keyframes blinkHint { from { opacity: 1; } to { opacity: 0.35; } }
 
     /* ================================================================
-       主遊戲畫面：DR2 學級裁判對話介面（參考圖1）
+       主遊戲畫面：DR2 學級裁判介面（對齊圖1比例）
        ================================================================ */
     #game-screen {
       display: none;
       position: fixed;
       inset: 0;
-      background: radial-gradient(circle at 50% 42%, #2b3e5e 0%, #151f33 58%, #0a0c12 100%);
+      background: radial-gradient(circle at 60% 42%, #2b3e5e 0%, #151f33 58%, #0a0c12 100%);
     }
 
-    /* 頂部跑馬燈條 */
+    /* 頂部跑馬燈列 */
     #top-bar {
       position: fixed;
-      top: 16px;
+      top: 0;
       left: 0;
       width: 100%;
-      height: 42px;
+      height: 46px;
       display: flex;
       align-items: center;
-      z-index: 20;
+      z-index: 30;
       background: var(--top-blue-bg);
-      border-top: 2px solid rgba(94, 167, 235, 0.45);
-      border-bottom: 2px solid rgba(94, 167, 235, 0.45);
+      border-bottom: 2px solid rgba(94, 167, 235, 0.55);
       overflow: hidden;
     }
 
@@ -171,7 +186,10 @@
       background: #0a0a0d;
       color: #fff;
       height: 100%;
-      padding: 0 22px;
+      width: 24vw;
+      min-width: 180px;
+      max-width: 280px;
+      padding: 0 20px;
       display: flex;
       align-items: center;
       gap: 12px;
@@ -180,7 +198,6 @@
       font-size: 1.25rem;
       letter-spacing: 2px;
       border-right: 3px solid #fff;
-      z-index: 22;
       flex-shrink: 0;
     }
 
@@ -200,8 +217,7 @@
       font-family: "Arial Black", sans-serif;
       font-size: 1.65rem;
       letter-spacing: 6px;
-      color: rgba(94, 167, 235, 0.6);
-      text-shadow: 0 0 8px rgba(94, 167, 235, 0.35);
+      color: rgba(94, 167, 235, 0.58);
       animation: scrollMarquee 16s linear infinite;
     }
 
@@ -213,16 +229,15 @@
     /* 右上角：計槓（正字）HUD */
     #tally-hud {
       position: fixed;
-      top: 12px;
-      right: 18px;
-      background: rgba(10, 10, 14, 0.9);
+      top: 6px;
+      right: 16px;
+      background: rgba(10, 10, 14, 0.92);
       border: 2px solid #fff;
-      padding: 6px 14px;
+      padding: 3px 12px;
       display: flex;
       align-items: center;
-      gap: 10px;
-      z-index: 25;
-      box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.6);
+      gap: 8px;
+      z-index: 35;
     }
 
     #tally-hud .label {
@@ -232,85 +247,109 @@
       letter-spacing: 2px;
     }
 
-    #zheng-svg {
-      width: 34px;
-      height: 34px;
-    }
+    #zheng-svg { width: 28px; height: 28px; }
+    .stroke { stroke: rgba(255, 255, 255, 0.22); stroke-width: 9; stroke-linecap: square; }
+    .stroke.active { stroke: var(--bar-pink-line); }
 
-    .stroke {
-      stroke: rgba(255, 255, 255, 0.22);
-      stroke-width: 8;
-      stroke-linecap: square;
-    }
-
-    .stroke.active {
-      stroke: var(--bar-pink-line);
-      filter: drop-shadow(0 0 4px var(--bar-pink-line));
-    }
-
-    /* 中央主畫面立繪區 */
-    #character-stage {
-      position: fixed;
-      bottom: 182px;
-      left: 50%;
-      transform: translateX(-42%);
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      z-index: 5;
-      pointer-events: none;
-    }
-
-    #main-sprite {
-      font-size: 13rem;
-      filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.85));
-    }
-
-    .sprite-pop {
-      animation: popUp 0.2s ease;
-    }
-
-    @keyframes popUp {
-      0% { transform: translateY(8px); }
-      60% { transform: translateY(-5px); }
-      100% { transform: translateY(0); }
-    }
-
-    /* 底部 UI */
-    #bottom-ui {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      width: 100%;
-      z-index: 15;
-    }
-
-    /* 左側直式角色大頭貼框（完全對齊圖1比例） */
+    /* ================= 左側角色大頭貼框（完整左半邊直式長方形，對齊圖1） ================= */
     #portrait-box {
-      position: absolute;
+      position: fixed;
+      top: 46px;         /* 緊貼頂部 CASE 01 列下方 */
+      bottom: 184px;     /* 緊貼底部紅橫條上方 */
       left: 0;
-      bottom: 184px; /* 貼齊紅橫條上緣 */
-      width: 175px;
-      height: 270px;
-      background: #e6e6e4;
-      border: 4px solid #fff;
-      border-left: none;
-      border-bottom: none;
-      box-shadow: 4px -2px 14px rgba(0, 0, 0, 0.55);
+      width: 24vw;       /* 跟頂部 CASE 01 黑框同寬！ */
+      min-width: 180px;
+      max-width: 280px;
+      background: #e9e9e7;
+      border-right: 4px solid #fff;
       display: flex;
       justify-content: center;
       align-items: center;
       overflow: hidden;
       z-index: 18;
+      box-shadow: 6px 0 18px rgba(0, 0, 0, 0.45);
     }
 
-    /* 如果之後你有圖片，可以把這裡的 div 換成 <img> */
     #portrait-emoji {
-      font-size: 6.8rem;
-      filter: drop-shadow(2px 4px 0 rgba(0, 0, 0, 0.2));
+      font-size: clamp(5rem, 11vw, 9rem);
+      filter: drop-shadow(3px 5px 0 rgba(0, 0, 0, 0.2));
     }
 
-    /* 名字紅橘色橫條（圖1吸色：#df4339 + 下緣 #f42b78） */
+    /* ================= 右側主舞台：墨綠色黑板（放段複第9頁題目與算式） ================= */
+    #blackboard-area {
+      position: fixed;
+      top: 66px;
+      bottom: 204px;
+      left: calc(max(180px, min(24vw, 280px)) + 28px);
+      right: 28px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 10;
+    }
+
+    #blackboard {
+      width: 100%;
+      height: 100%;
+      max-width: 920px;
+      max-height: 460px;
+      background-color: var(--board-green);
+      background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 20px 20px;
+      border: 12px solid var(--board-wood);
+      border-radius: 4px;
+      box-shadow:
+        inset 0 0 40px rgba(0, 0, 0, 0.55),
+        0 12px 30px rgba(0, 0, 0, 0.65);
+      padding: 24px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: relative;
+    }
+
+    .board-tag {
+      align-self: flex-start;
+      border: 2px solid rgba(255, 255, 255, 0.7);
+      padding: 2px 12px;
+      font-size: 0.95rem;
+      color: #ffe082;
+      letter-spacing: 2px;
+      font-weight: 700;
+    }
+
+    .board-problem {
+      font-size: clamp(1.1rem, 2.2vw, 1.45rem);
+      line-height: 1.7;
+      color: rgba(255, 255, 255, 0.94);
+      letter-spacing: 1px;
+    }
+
+    .board-problem .blank {
+      display: inline-block;
+      min-width: 72px;
+      border-bottom: 2px solid #fff;
+      text-align: center;
+      color: #ffd600;
+    }
+
+    .board-hint {
+      margin-top: auto;
+      font-size: 0.95rem;
+      color: rgba(255, 255, 255, 0.55);
+      border-top: 1px dashed rgba(255, 255, 255, 0.25);
+      padding-top: 10px;
+    }
+
+    /* ================= 底部 UI ================= */
+    #bottom-ui {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      z-index: 25;
+    }
+
     #name-bar {
       width: 100%;
       height: 40px;
@@ -319,18 +358,17 @@
       border-bottom: 4px solid var(--bar-pink-line);
       display: flex;
       align-items: center;
-      padding-left: 22px;
+      padding-left: 24px;
     }
 
     #speaker-name {
-      font-size: 1.35rem;
+      font-size: 1.3rem;
       font-weight: 700;
-      letter-spacing: 6px;
+      letter-spacing: 5px;
       color: #fff;
       text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.45);
     }
 
-    /* 半透明黑底 + 淡棋盤格對話框 */
     #dialogue-box {
       width: 100%;
       height: 144px;
@@ -348,14 +386,14 @@
     }
 
     #dialogue-text {
-      font-size: 1.45rem;
+      font-size: 1.4rem;
       line-height: 1.65;
       letter-spacing: 1px;
       color: #f5f5f5;
       text-shadow: 1px 1px 3px #000;
     }
 
-    /* 右下角小滑鼠（圖1吸色：#e83d14） */
+    /* 右下角小滑鼠 */
     #next-cursor {
       position: absolute;
       right: 26px;
@@ -367,7 +405,7 @@
       border: 2px solid #fff;
       box-shadow: 0 0 8px rgba(232, 61, 20, 0.8);
       animation: pulseCursor 0.8s infinite alternate;
-      display: none; /* 等打字打完才出現 */
+      display: none;
     }
 
     #next-cursor::after {
@@ -385,30 +423,58 @@
       from { transform: translateY(0); opacity: 1; }
       to { transform: translateY(-4px); opacity: 0.65; }
     }
-
-    @media (max-width: 640px) {
-      #portrait-box { width: 112px; height: 170px; }
-      #portrait-emoji { font-size: 4.2rem; }
-      #main-sprite { font-size: 8.5rem; }
-      #dialogue-text { font-size: 1.15rem; }
-      #dialogue-box { padding: 18px 46px 16px 20px; }
-    }
   </style>
 </head>
 <body>
 
-  <!-- 1. 開場畫面：毛筆大字「數學裁判 / 開庭！」 -->
+  <!-- 1. 開場：一個字一個字砸下來的毛筆大字 ＋ 不規則噴濺紅墨水 -->
   <div id="intro-screen" onclick="enterTrial()">
-    <div class="ink-splatter"></div>
-    <div class="intro-title-wrap">
-      <div class="brush-bg-text">數學裁判</div>
-      <div class="brush-fg-text">開庭！</div>
+    <svg id="splatter-svg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">
+      <!-- 左上噴濺 -->
+      <path fill="#d91408" d="M60,80 C90,50 140,70 120,110 C110,130 70,135 55,110 Z" />
+      <circle fill="#d91408" cx="155" cy="70" r="14" />
+      <circle fill="#d91408" cx="185" cy="105" r="7" />
+      <circle fill="#d91408" cx="40" cy="155" r="18" />
+      <circle fill="#d91408" cx="110" cy="185" r="6" />
+      <!-- 左下噴濺 -->
+      <path fill="#d91408" d="M120,540 C160,510 210,560 180,610 C150,645 95,620 100,575 Z" />
+      <circle fill="#d91408" cx="70" cy="510" r="12" />
+      <circle fill="#d91408" cx="235" cy="600" r="16" />
+      <circle fill="#d91408" cx="280" cy="635" r="8" />
+      <circle fill="#d91408" cx="40" cy="640" r="22" />
+      <!-- 右上噴濺 -->
+      <path fill="#d91408" d="M1020,75 C1060,40 1125,65 1110,120 C1095,160 1030,150 1015,110 Z" />
+      <circle fill="#d91408" cx="980" cy="115" r="11" />
+      <circle fill="#d91408" cx="1155" cy="155" r="19" />
+      <circle fill="#d91408" cx="930" cy="60" r="8" />
+      <!-- 右下噴濺 -->
+      <path fill="#d91408" d="M980,530 C1030,490 1090,540 1070,600 C1045,650 970,625 965,570 Z" />
+      <circle fill="#d91408" cx="1125" cy="520" r="15" />
+      <circle fill="#d91408" cx="1150" cy="610" r="24" />
+      <circle fill="#d91408" cx="910" cy="615" r="10" />
+      <circle fill="#d91408" cx="1065" cy="465" r="7" />
+    </svg>
+
+    <div class="intro-title-wrap" id="intro-shake-wrap">
+      <div class="brush-bg-group">
+        <span class="bg-char">數</span>
+        <span class="bg-char">學</span>
+        <span class="bg-char">裁</span>
+        <span class="bg-char">判</span>
+      </div>
+      <div class="brush-fg-group">
+        <span class="fg-char">開</span>
+        <span class="fg-char">庭</span>
+        <span class="fg-char">！</span>
+      </div>
     </div>
+
     <div id="intro-hint">點擊螢幕開始</div>
   </div>
 
-  <!-- 2. 主畫面：DR2 學級裁判對話介面 -->
+  <!-- 2. 主畫面 -->
   <div id="game-screen">
+    <!-- 頂部列 -->
     <div id="top-bar">
       <div id="case-badge">CASE <span class="num">01</span></div>
       <div id="marquee-wrap">
@@ -418,6 +484,7 @@
       </div>
     </div>
 
+    <!-- 右上角計槓 -->
     <div id="tally-hud">
       <div class="label">計槓</div>
       <svg id="zheng-svg" viewBox="0 0 100 100">
@@ -429,17 +496,28 @@
       </svg>
     </div>
 
-    <div id="character-stage">
-      <div id="main-sprite">😎</div>
+    <!-- 左側完整直式大頭貼框 -->
+    <div id="portrait-box">
+      <div id="portrait-emoji">😎</div>
     </div>
 
-    <div id="bottom-ui">
-      <div id="portrait-box">
-        <div id="portrait-emoji">😎</div>
+    <!-- 中央偏右：墨綠色黑板（段複第9頁） -->
+    <div id="blackboard-area">
+      <div id="blackboard">
+        <div class="board-tag">f(x) 的構造假設法</div>
+        <div class="board-problem">
+          2. 已知 f(x) 為一個<span style="color:#ffd600;">三次多項式</span>，<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;f(1) = f(2) = 0，f(-1) = -6，f(3) = 14，<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;則 f(-2) = <span class="blank">？</span>。
+        </div>
+        <div class="board-hint">（接下來解題過程將會一行一行寫在這塊黑板上）</div>
       </div>
+    </div>
 
+    <!-- 底部對話框 -->
+    <div id="bottom-ui">
       <div id="name-bar">
-        <span id="speaker-name">小青原</span>
+        <span id="speaker-name">旁白</span>
       </div>
 
       <div id="dialogue-box" onclick="handleDialogueClick()">
@@ -450,32 +528,37 @@
   </div>
 
   <script>
-    // ============================================================
-    // ✏️ 這裡可以自由修改「多項式」開庭台詞！
-    //    speaker: 說話者名字
-    //    emoji: 左側大頭貼與中央立繪圖案（之後可直接換成圖片）
-    //    text: 純文字內容（打字機效果會一個字一個字顯示）
-    // ============================================================
+    // 你的新台詞
     const scriptData = [
       {
-        speaker: "小青原",
-        emoji: "😎",
-        text: "嗯，我也不跟你們吹噓了，今天這堂「多項式」將會是我們遇見以來最重要的一堂課！"
+        speaker: "旁白",
+        emoji: "🏫",
+        text: "（教室裡，小青原正在講解段考複習教材）"
       },
       {
-        speaker: "小青原",
-        emoji: "😏",
-        text: "老規矩，如果我有講錯或算錯，一樣幫我計一槓。集滿一個「正」字，我就請全班喝飲料！"
+        speaker: "旁白",
+        emoji: "⚔️",
+        text: "（只要小青原出錯了，就請用言彈論破小青原）"
+      },
+      {
+        speaker: "旁白",
+        emoji: "🔥",
+        text: "（記滿五次就可以把小青原處刑）"
       },
       {
         speaker: "小青原",
         emoji: "📘",
-        text: "哦我們講義還有把多項式的重點標出來欸，真是個暖男，sweet。"
+        text: "哦麻煩翻到段複第9頁。"
       },
       {
         speaker: "小青原",
-        emoji: "🔥",
-        text: "準備好了嗎？現在就來進入今天的多項式學級裁判吧！"
+        emoji: "🤔",
+        text: "這個題目哦，已經講過很多次了，看到他給你四個函數假設就要想到什麼？"
+      },
+      {
+        speaker: "小青原",
+        emoji: "😎",
+        text: "構造假設法！有沒有，你看我們講義都有把解題關鍵標出來欸，真是個暖男欸，sweet"
       }
     ];
 
@@ -483,6 +566,12 @@
     let charIndex = 0;
     let typingTimer = null;
     let isTyping = false;
+
+    // 讓「開庭！」砸下時觸發微震
+    setTimeout(() => {
+      const wrap = document.getElementById("intro-shake-wrap");
+      if (wrap) wrap.classList.add("screen-shake");
+    }, 1050);
 
     function enterTrial() {
       document.getElementById("intro-screen").style.display = "none";
@@ -496,13 +585,6 @@
       document.getElementById("speaker-name").textContent = line.speaker;
       document.getElementById("portrait-emoji").textContent = line.emoji;
 
-      const sprite = document.getElementById("main-sprite");
-      sprite.textContent = line.emoji;
-      sprite.classList.remove("sprite-pop");
-      void sprite.offsetWidth;
-      sprite.classList.add("sprite-pop");
-
-      // 重設打字機狀態
       const textEl = document.getElementById("dialogue-text");
       const cursorEl = document.getElementById("next-cursor");
       textEl.textContent = "";
@@ -518,7 +600,7 @@
         } else {
           finishTyping();
         }
-      }, 45); // 打字速度（毫秒，數字越小越快）
+      }, 45);
     }
 
     function finishTyping() {
@@ -530,13 +612,11 @@
 
     function handleDialogueClick() {
       if (isTyping) {
-        // 如果還在打字，點一下直接顯示整句
         finishTyping();
       } else {
-        // 打完字了，點一下跳下一句
         currentIndex++;
         if (currentIndex >= scriptData.length) {
-          currentIndex = 0; // 先循環播放方便你調整台詞和節奏
+          currentIndex = 0;
         }
         startLine();
       }
