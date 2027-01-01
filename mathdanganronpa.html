@@ -36,7 +36,7 @@
     }
 
     /* ================================================================
-       1. 開場：紅墨噴濺 ＋ 逐字砸下的毛筆大字
+       1. 開場：有機噴濺紅墨 ＋ 逐字砸下的毛筆大字
        ================================================================ */
     #intro-screen {
       position: fixed;
@@ -57,11 +57,11 @@
       height: 100%;
       pointer-events: none;
       opacity: 0;
-      animation: splatterAppear 0.2s ease 0.08s forwards;
+      animation: splatterAppear 0.25s cubic-bezier(0.16, 1, 0.3, 1) 0.08s forwards;
     }
 
     @keyframes splatterAppear {
-      from { opacity: 0; transform: scale(1.12); }
+      from { opacity: 0; transform: scale(1.18); }
       to { opacity: 1; transform: scale(1); }
     }
 
@@ -157,7 +157,7 @@
     @keyframes blinkHint { from { opacity: 1; } to { opacity: 0.35; } }
 
     /* ================================================================
-       2. 主畫面 ＋ 全暗淡入遮罩
+       2. 主畫面 ＋ 鏡頭游移
        ================================================================ */
     #game-screen {
       display: none;
@@ -178,21 +178,21 @@
     }
     #dark-curtain.lit { opacity: 0; }
 
-    /* 彈丸式鏡頭微動區 */
+    /* 彈丸式鏡頭游移（稍微明顯一點點，更有呼吸感） */
     #camera-stage {
       position: fixed;
       inset: 0;
       z-index: 10;
-      animation: idleDrift 14s ease-in-out infinite alternate;
+      animation: cameraPan 10s ease-in-out infinite alternate;
     }
 
-    @keyframes idleDrift {
-      0% { transform: translate(0, 0) scale(1); }
-      50% { transform: translate(-8px, 3px) scale(1.015); }
-      100% { transform: translate(8px, -2px) scale(1.01); }
+    @keyframes cameraPan {
+      0%   { transform: translate(-10px, 4px) scale(1.02) rotate(-0.4deg); }
+      50%  { transform: translate(10px, -5px) scale(1.03) rotate(0.4deg); }
+      100% { transform: translate(-6px, -2px) scale(1.015) rotate(-0.2deg); }
     }
 
-    /* ================= 頂部列（CLASS TRIAL 更大更亮、完全不被擋到） ================= */
+    /* ================= 頂部列 ================= */
     #top-bar {
       position: fixed;
       top: 0;
@@ -239,7 +239,6 @@
       align-items: center;
     }
 
-    /* 更大、更亮的中空發光像素字體 */
     #marquee-text {
       display: inline-block;
       font-family: "Silkscreen", "Press Start 2P", monospace;
@@ -260,10 +259,10 @@
       to { transform: translateX(-50%); }
     }
 
-    /* ================= 計槓框：移到頂部列下方，絕不擋到 CLASS TRIAL ================= */
+    /* ================= 計槓框 ================= */
     #tally-hud {
       position: fixed;
-      top: 70px;       /* 剛好在 top-bar (58px) 下方 */
+      top: 70px;
       right: 22px;
       background: linear-gradient(180deg, #1b1d26 0%, #090a0e 100%);
       border: 3px solid #fff;
@@ -290,7 +289,7 @@
       filter: drop-shadow(0 0 6px var(--bar-pink-line));
     }
 
-    /* ================= 左側人物框（環境描述時滑出隱藏） ================= */
+    /* ================= 左側人物框 ================= */
     #portrait-box {
       position: fixed;
       top: 58px;
@@ -307,17 +306,26 @@
       overflow: hidden;
       z-index: 18;
       box-shadow: 6px 0 18px rgba(0, 0, 0, 0.5);
-      transform: translateX(-105%); /* 預設隱藏在畫面外 */
+      transform: translateX(-105%);
       transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    #portrait-box.show {
-      transform: translateX(0);
-    }
+    #portrait-box.show { transform: translateX(0); }
 
     #portrait-emoji {
       font-size: clamp(5rem, 11vw, 9rem);
       filter: drop-shadow(3px 5px 0 rgba(0, 0, 0, 0.22));
+    }
+
+    /* 每次切換或講完一句時的微滑動／彈跳動畫 */
+    .sprite-hop {
+      animation: hopBounce 0.36s cubic-bezier(0.22, 1.35, 0.36, 1);
+    }
+
+    @keyframes hopBounce {
+      0%   { transform: translateX(18px) translateY(0) scale(0.96); }
+      45%  { transform: translateX(-4px) translateY(-14px) scale(1.06); }
+      100% { transform: translateX(0) translateY(0) scale(1); }
     }
 
     /* ================= 黑板與前景立繪 ================= */
@@ -330,13 +338,12 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      transition: left 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: left 0.45s cubic-bezier(0.22, 1, 0.36, 1), right 0.45s ease;
     }
 
-    /* 當左側人物框出現時，黑板自動往右讓出空間 */
     #blackboard-area.shifted {
       left: calc(max(190px, min(24vw, 280px)) + 28px);
-      right: 130px; /* 右邊稍微避開計槓框 */
+      right: 130px;
     }
 
     #blackboard {
@@ -360,7 +367,7 @@
       z-index: 1;
     }
 
-    /* 前景人物立繪：從右側滑入到黑板前面 */
+    /* 前景立繪（黑板前面） */
     #stage-character {
       position: fixed;
       bottom: 180px;
@@ -371,7 +378,7 @@
       pointer-events: none;
       opacity: 0;
       transform: translateX(120px);
-      transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.18, 1.15, 0.35, 1);
+      transition: opacity 0.4s ease, transform 0.5s cubic-bezier(0.18, 1.15, 0.35, 1);
     }
 
     #stage-character.show {
@@ -412,7 +419,7 @@
       padding-top: 10px;
     }
 
-    /* ================= 底部對話框（乾淨的漸層懷舊棋盤格） ================= */
+    /* ================= 底部對話框（人名框橫向漸層＋棋盤格漸層） ================= */
     #bottom-ui {
       position: fixed;
       bottom: 0;
@@ -421,13 +428,20 @@
       z-index: 25;
     }
 
+    /* 人物名字框：立體紅橘到亮粉紅再往右暗下去的懷舊漸層 */
     #name-bar {
       width: 100%;
-      height: 40px;
-      background: linear-gradient(180deg, var(--bar-red-top) 0%, var(--bar-red-bot) 100%);
-      border-top: 2px solid rgba(255, 255, 255, 0.9);
+      height: 42px;
+      background: linear-gradient(
+        90deg,
+        #f15f52 0%,
+        #d9382f 28%,
+        #e82c74 62%,
+        rgba(120, 20, 60, 0.85) 100%
+      );
+      border-top: 2px solid rgba(255, 255, 255, 0.92);
       border-bottom: 4px solid var(--bar-pink-line);
-      box-shadow: inset 0 2px 5px rgba(255, 255, 255, 0.28), 0 -4px 12px rgba(0, 0, 0, 0.45);
+      box-shadow: inset 0 4px 10px rgba(255, 255, 255, 0.25), 0 -4px 12px rgba(0, 0, 0, 0.45);
       display: flex;
       align-items: center;
       padding-left: 24px;
@@ -438,10 +452,9 @@
       font-weight: 700;
       letter-spacing: 5px;
       color: #fff;
-      text-shadow: 1px 2px 3px rgba(0, 0, 0, 0.65);
+      text-shadow: 1px 2px 3px rgba(0, 0, 0, 0.7);
     }
 
-    /* 乾淨的半透明黑底＋淡淡棋盤格（從左到右自然淡出） */
     #dialogue-box {
       width: 100%;
       height: 144px;
@@ -512,30 +525,49 @@
 </head>
 <body>
 
-  <!-- 1. 開場 -->
+  <!-- 1. 開場：有機紅墨噴濺 ＋ 逐字砸下的毛筆大字 -->
   <div id="intro-screen" onclick="enterTrial()">
     <svg id="splatter-svg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">
-      <path fill="#d91408" d="M35,55 L95,20 L115,65 L165,45 L140,95 L185,125 L125,130 L110,180 L75,135 L20,150 L50,100 Z" />
-      <circle fill="#d91408" cx="205" cy="80" r="9" />
-      <circle fill="#d91408" cx="235" cy="112" r="5" />
-      <circle fill="#d91408" cx="155" cy="175" r="7" />
-      <circle fill="#d91408" cx="28" cy="210" r="12" />
-      <circle fill="#d91408" cx="18" cy="242" r="5" />
-      <path fill="#d91408" d="M90,510 L145,480 L165,535 L220,545 L185,590 L215,645 L150,625 L110,675 L95,610 L35,620 L70,565 Z" />
-      <circle fill="#d91408" cx="245" cy="595" r="11" />
-      <circle fill="#d91408" cx="282" cy="625" r="6" />
-      <circle fill="#d91408" cx="62" cy="465" r="8" />
-      <circle fill="#d91408" cx="315" cy="650" r="4" />
-      <path fill="#d91408" d="M1010,45 L1075,10 L1105,65 L1165,40 L1145,105 L1190,145 L1120,140 L1100,195 L1055,140 L995,155 L1035,100 Z" />
-      <circle fill="#d91408" cx="965" cy="85" r="10" />
-      <circle fill="#d91408" cx="930" cy="58" r="5" />
-      <circle fill="#d91408" cx="1015" cy="185" r="6" />
-      <circle fill="#d91408" cx="1165" cy="215" r="11" />
-      <path fill="#d91408" d="M975,520 L1040,480 L1065,540 L1135,530 L1105,590 L1155,650 L1075,635 L1030,685 L1005,620 L935,630 L975,575 Z" />
-      <circle fill="#d91408" cx="910" cy="580" r="10" />
-      <circle fill="#d91408" cx="875" cy="615" r="5" />
-      <circle fill="#d91408" cx="1165" cy="495" r="12" />
-      <circle fill="#d91408" cx="1095" cy="450" r="6" />
+      <defs>
+        <!-- 用 feTurbulence + feDisplacementMap 讓圓形產生真實的墨水飛濺毛邊！ -->
+        <filter id="ink-splat-filter" x="-20%" y="-20%" width="140%" height="140%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="3" result="noise" />
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="28" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </defs>
+
+      <g filter="url(#ink-splat-filter)" fill="#d91408">
+        <!-- 左上墨團與飛滴 -->
+        <ellipse cx="95" cy="95" rx="68" ry="48" transform="rotate(-18 95 95)" />
+        <circle cx="195" cy="70" r="14" />
+        <circle cx="228" cy="112" r="7" />
+        <circle cx="148" cy="175" r="11" />
+        <circle cx="42" cy="195" r="18" />
+        <circle cx="18" cy="245" r="8" />
+
+        <!-- 左下墨團與飛滴 -->
+        <ellipse cx="145" cy="575" rx="76" ry="54" transform="rotate(14 145 575)" />
+        <circle cx="250" cy="595" r="16" />
+        <circle cx="292" cy="635" r="9" />
+        <circle cx="62" cy="480" r="13" />
+        <circle cx="40" cy="655" r="20" />
+        <circle cx="335" cy="658" r="6" />
+
+        <!-- 右上墨團與飛滴 -->
+        <ellipse cx="1095" cy="90" rx="74" ry="52" transform="rotate(12 1095 90)" />
+        <circle cx="985" cy="80" r="15" />
+        <circle cx="935" cy="55" r="8" />
+        <circle cx="1030" cy="185" r="11" />
+        <circle cx="1165" cy="205" r="17" />
+
+        <!-- 右下墨團與飛滴 -->
+        <ellipse cx="1060" cy="580" rx="78" ry="56" transform="rotate(-15 1060 580)" />
+        <circle cx="945" cy="580" r="15" />
+        <circle cx="895" cy="618" r="8" />
+        <circle cx="1165" cy="495" r="18" />
+        <circle cx="1105" cy="450" r="10" />
+        <circle cx="855" cy="645" r="5" />
+      </g>
     </svg>
 
     <div class="intro-title-wrap" id="intro-shake-wrap">
@@ -559,7 +591,6 @@
   <div id="game-screen">
     <div id="dark-curtain"></div>
 
-    <!-- 頂部列 -->
     <div id="top-bar">
       <div id="case-badge">CASE <span class="num">01</span></div>
       <div id="marquee-wrap">
@@ -569,7 +600,6 @@
       </div>
     </div>
 
-    <!-- 計槓框（移到 top-bar 下方，完全不擋 CLASS TRIAL） -->
     <div id="tally-hud">
       <div class="label">計槓</div>
       <svg id="zheng-svg" viewBox="0 0 100 100">
@@ -581,12 +611,10 @@
       </svg>
     </div>
 
-    <!-- 左側人物框（環境描述時隱藏） -->
     <div id="portrait-box">
       <div id="portrait-emoji">😎</div>
     </div>
 
-    <!-- 彈丸式鏡頭微動區 -->
     <div id="camera-stage">
       <div id="blackboard-area">
         <div id="blackboard">
@@ -600,11 +628,9 @@
         </div>
       </div>
 
-      <!-- 前景立繪（滑動進場） -->
       <div id="stage-character">😎</div>
     </div>
 
-    <!-- 底部對話框 -->
     <div id="bottom-ui">
       <div id="name-bar">
         <span id="speaker-name">旁白</span>
@@ -617,10 +643,20 @@
   </div>
 
   <script>
+    // ============================================================
+    // 🎭 表情對照表（以後你給我真正的立繪圖片，只要改這裡就好！）
+    // ============================================================
+    const EMOTION = {
+      normal: "😎", // 一般（墨鏡）
+      ask:    "🤔", // 問問題（思考）
+      panic:  "😱", // 被論破（驚恐）
+      cheat:  "😂"  // 賴皮（笑哭）
+    };
+
     const scriptData = [
       {
         speaker: "旁白",
-        emoji: "🏫",
+        emotion: "normal",
         text: "（教室裡，小青原正在講解段考複習教材）",
         lightUp: false,
         showPortrait: false,
@@ -628,7 +664,7 @@
       },
       {
         speaker: "旁白",
-        emoji: "⚔️",
+        emotion: "normal",
         text: "（只要小青原出錯了，就請用言彈論破小青原）",
         lightUp: false,
         showPortrait: false,
@@ -636,7 +672,7 @@
       },
       {
         speaker: "旁白",
-        emoji: "🔥",
+        emotion: "normal",
         text: "（記滿五次就可以把小青原處刑）",
         lightUp: true,
         showPortrait: false,
@@ -644,7 +680,7 @@
       },
       {
         speaker: "小青原",
-        emoji: "📘",
+        emotion: "normal",
         text: "哦麻煩翻到段複第9頁。",
         lightUp: true,
         showPortrait: true,
@@ -652,7 +688,7 @@
       },
       {
         speaker: "小青原",
-        emoji: "🤔",
+        emotion: "ask",
         text: "這個題目哦，已經講過很多次了，看到他給你四個函數假設就要想到什麼？",
         lightUp: true,
         showPortrait: true,
@@ -660,7 +696,7 @@
       },
       {
         speaker: "小青原",
-        emoji: "😎",
+        emotion: "normal",
         text: "構造假設法！有沒有，你看我們講義都有把解題關鍵標出來欸，真是個暖男欸，sweet",
         lightUp: true,
         showPortrait: true,
@@ -678,6 +714,12 @@
       if (wrap) wrap.classList.add("screen-shake");
     }, 1000);
 
+    function triggerHop(el) {
+      el.classList.remove("sprite-hop");
+      void el.offsetWidth;
+      el.classList.add("sprite-hop");
+    }
+
     function enterTrial() {
       document.getElementById("intro-screen").style.display = "none";
       document.getElementById("game-screen").style.display = "block";
@@ -687,21 +729,27 @@
 
     function startLine() {
       const line = scriptData[currentIndex];
-      document.getElementById("speaker-name").textContent = line.speaker;
-      document.getElementById("portrait-emoji").textContent = line.emoji;
+      const face = EMOTION[line.emotion] || EMOTION.normal;
 
-      // 控制畫面從全暗亮起
+      document.getElementById("speaker-name").textContent = line.speaker;
+
+      const portraitEmoji = document.getElementById("portrait-emoji");
+      portraitEmoji.textContent = face;
+
+      // 控制畫面淡入
       document.getElementById("dark-curtain").classList.toggle("lit", line.lightUp);
 
-      // 控制左側人物框滑入／滑出，並讓黑板自動對齊
+      // 控制左側人物框滑入／滑出
       document.getElementById("portrait-box").classList.toggle("show", line.showPortrait);
       document.getElementById("blackboard-area").classList.toggle("shifted", line.showPortrait);
 
-      // 控制黑板前景立繪滑動進場
+      // 控制前景立繪滑入並每次切換動一下
       const stageChar = document.getElementById("stage-character");
       if (line.showChar) {
-        stageChar.textContent = line.emoji;
+        stageChar.textContent = face;
         stageChar.classList.add("show");
+        triggerHop(stageChar);
+        triggerHop(portraitEmoji);
       } else {
         stageChar.classList.remove("show");
       }
@@ -729,6 +777,11 @@
       isTyping = false;
       document.getElementById("dialogue-text").textContent = scriptData[currentIndex].text;
       document.getElementById("next-cursor").style.display = "block";
+
+      // 每句講完立繪再動一下！
+      if (scriptData[currentIndex].showChar) {
+        triggerHop(document.getElementById("stage-character"));
+      }
     }
 
     function handleDialogueClick() {
