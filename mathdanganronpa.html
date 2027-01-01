@@ -35,7 +35,7 @@
     }
 
     /* ================================================================
-       1. 開場：強化放射狀甩墨噴濺 ＋ 逐字砸下的毛筆大字
+       1. 開場：密集飛濺紅墨 ＋ 逐字砸下的毛筆大字
        ================================================================ */
     #intro-screen {
       position: fixed;
@@ -56,11 +56,11 @@
       height: 100%;
       pointer-events: none;
       opacity: 0;
-      animation: splatterAppear 0.22s cubic-bezier(0.16, 1, 0.3, 1) 0.08s forwards;
+      animation: splatterAppear 0.2s cubic-bezier(0.16, 1, 0.3, 1) 0.05s forwards;
     }
 
     @keyframes splatterAppear {
-      from { opacity: 0; transform: scale(1.22); }
+      from { opacity: 0; transform: scale(1.25); }
       to { opacity: 1; transform: scale(1); }
     }
 
@@ -177,7 +177,6 @@
     }
     #dark-curtain.lit { opacity: 0; }
 
-    /* 鏡頭游移 */
     #camera-stage {
       position: fixed;
       inset: 0;
@@ -201,11 +200,10 @@
       display: flex;
       align-items: center;
       z-index: 30;
-      background: transparent; /* 移除長條框 */
+      background: transparent;
       pointer-events: none;
     }
 
-    /* CASE 01 放大 */
     #case-badge {
       background: linear-gradient(180deg, #1b1c22 0%, #060608 100%);
       color: #fff;
@@ -219,7 +217,7 @@
       justify-content: center;
       gap: 10px;
       font-family: "Press Start 2P", monospace;
-      font-size: 1.25rem; /* 放大 */
+      font-size: 1.25rem;
       border-right: 4px solid #fff;
       border-bottom: 3px solid #fff;
       flex-shrink: 0;
@@ -240,7 +238,6 @@
       height: 100%;
     }
 
-    /* 大小剛好對齊 CASE 01 高度的中空發光像素字 */
     #marquee-text {
       display: inline-block;
       font-family: "Silkscreen", "Press Start 2P", monospace;
@@ -291,16 +288,17 @@
       filter: drop-shadow(0 0 6px var(--bar-pink-line));
     }
 
-    /* ================= 左側人物框（紅底 ＋ 中空白色發光齒輪） ================= */
+    /* ================= 左側人物框（完全填滿左邊零空隙、紅漸層到白、三齒輪咬合） ================= */
     #portrait-box {
       position: fixed;
-      top: 60px;
-      bottom: 184px;
+      top: 58px;      /* 緊貼 CASE 01 下緣，零空隙 */
+      bottom: 144px;  /* 延伸到對話框頂部（人名框背後），絕對無縫！ */
       left: 0;
       width: 24vw;
       min-width: 205px;
       max-width: 285px;
-      background: radial-gradient(circle at 50% 45%, #d62828 0%, #8e0f1a 70%, #4d040a 100%);
+      /* 紅色從上到下漸層到純白色 */
+      background: linear-gradient(180deg, #9b0b12 0%, #d92626 42%, #ff7a7a 78%, #ffffff 100%);
       border-right: 4px solid #fff;
       display: flex;
       justify-content: center;
@@ -314,20 +312,56 @@
 
     #portrait-box.show { transform: translateX(0); }
 
-    /* 中空白色發光齒輪（背景慢慢旋轉） */
-    #gear-bg {
+    /* 三個彼此咬合旋轉的純白發光中空齒輪 */
+    .gear-layer {
       position: absolute;
-      width: 118%;
-      height: auto;
-      opacity: 0.72;
-      filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.9)) drop-shadow(0 0 22px rgba(255, 255, 255, 0.55));
-      animation: spinGear 20s linear infinite;
+      inset: 0;
       pointer-events: none;
+      overflow: hidden;
     }
 
-    @keyframes spinGear {
+    .gear {
+      position: absolute;
+      filter:
+        drop-shadow(0 0 6px #ffffff)
+        drop-shadow(0 0 14px rgba(255, 255, 255, 0.9))
+        drop-shadow(0 0 24px rgba(255, 255, 255, 0.55));
+    }
+
+    /* 大齒輪（左上）順時針 */
+    #gear-1 {
+      width: 210px;
+      height: 210px;
+      top: 4%;
+      left: -35px;
+      animation: spinCW 22s linear infinite;
+    }
+
+    /* 中齒輪（右側咬合）逆時針 */
+    #gear-2 {
+      width: 150px;
+      height: 150px;
+      top: 32%;
+      right: -36px;
+      animation: spinCCW 15.5s linear infinite;
+    }
+
+    /* 小齒輪（下方咬合）順時針 */
+    #gear-3 {
+      width: 115px;
+      height: 115px;
+      bottom: 12%;
+      left: 16%;
+      animation: spinCW 11.5s linear infinite;
+    }
+
+    @keyframes spinCW {
       from { transform: rotate(0deg); }
       to { transform: rotate(360deg); }
+    }
+    @keyframes spinCCW {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
     }
 
     #portrait-emoji {
@@ -335,6 +369,7 @@
       z-index: 2;
       font-size: clamp(5rem, 11vw, 9rem);
       filter: drop-shadow(3px 6px 10px rgba(0, 0, 0, 0.45));
+      margin-bottom: 30px; /* 稍微往上抬，避免被底部的名字框遮到 */
     }
 
     .sprite-hop {
@@ -437,7 +472,7 @@
       padding-top: 10px;
     }
 
-    /* ================= 底部對話框（人名框改短、保留漸層） ================= */
+    /* ================= 底部對話框（不要梯形，純平滑透明漸層人名框） ================= */
     #bottom-ui {
       position: fixed;
       bottom: 0;
@@ -449,17 +484,21 @@
       align-items: flex-start;
     }
 
-    /* 短版人名框（只包住名字，往右微漸層） */
     #name-bar {
-      width: fit-content;
-      min-width: 190px;
+      width: min(460px, 65vw);
       height: 40px;
-      padding: 0 38px 0 24px;
-      background: linear-gradient(90deg, #f15f52 0%, #d9382f 55%, #e82c74 100%);
-      border-top: 2px solid rgba(255, 255, 255, 0.92);
-      border-right: 4px solid #fff;
-      clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 100%, 0 100%);
-      box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.45);
+      padding: 0 24px;
+      /* 不要梯形！從左邊濃紅平滑漸層到右邊完全透明 */
+      background: linear-gradient(
+        90deg,
+        #e54338 0%,
+        #df342c 35%,
+        rgba(232, 44, 116, 0.72) 68%,
+        rgba(232, 44, 116, 0) 100%
+      );
+      border-top: 2px solid rgba(255, 255, 255, 0.85);
+      -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 62%, transparent 100%);
+      mask-image: linear-gradient(90deg, #000 0%, #000 62%, transparent 100%);
       display: flex;
       align-items: center;
     }
@@ -469,14 +508,14 @@
       font-weight: 700;
       letter-spacing: 5px;
       color: #fff;
-      text-shadow: 1px 2px 3px rgba(0, 0, 0, 0.7);
+      text-shadow: 1px 2px 3px rgba(0, 0, 0, 0.75);
     }
 
     #dialogue-box {
       width: 100%;
       height: 144px;
       border-top: 4px solid var(--bar-pink-line);
-      background: linear-gradient(180deg, rgba(22, 24, 28, 0.90) 0%, rgba(8, 9, 12, 0.96) 100%);
+      background: linear-gradient(180deg, rgba(22, 24, 28, 0.92) 0%, rgba(8, 9, 12, 0.97) 100%);
       padding: 24px 64px 20px 36px;
       position: relative;
       cursor: pointer;
@@ -543,57 +582,51 @@
 </head>
 <body>
 
-  <!-- 1. 開場：強化放射狀甩墨噴濺 ＋ 逐字砸下的毛筆大字 -->
+  <!-- 1. 開場：密集飛濺紅墨 ＋ 逐字砸下的毛筆大字 -->
   <div id="intro-screen" onclick="enterTrial()">
     <svg id="splatter-svg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">
       <defs>
         <filter id="ink-splat-filter" x="-25%" y="-25%" width="150%" height="150%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.065" numOctaves="4" seed="7" result="noise" />
-          <feDisplacementMap in="SourceGraphic" in2="noise" scale="42" xChannelSelector="R" yChannelSelector="G" />
+          <feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves="4" seed="11" result="noise" />
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="34" xChannelSelector="R" yChannelSelector="G" />
         </filter>
       </defs>
 
       <g filter="url(#ink-splat-filter)" fill="#d91408">
-        <!-- 左上墨團＋放射甩墨 -->
-        <ellipse cx="90" cy="95" rx="64" ry="42" transform="rotate(-22 90 95)" />
-        <ellipse cx="165" cy="145" rx="34" ry="9" transform="rotate(32 165 145)" />
-        <ellipse cx="195" cy="60" rx="28" ry="8" transform="rotate(-12 195 60)" />
-        <circle cx="235" cy="48" r="7" />
-        <circle cx="242" cy="108" r="10" />
-        <circle cx="268" cy="126" r="4" />
-        <circle cx="48" cy="205" r="15" />
-        <circle cx="25" cy="252" r="7" />
-        <circle cx="145" cy="205" r="8" />
+        <!-- 左上大塊潑墨與大量細滴 -->
+        <ellipse cx="65" cy="70" rx="58" ry="44" transform="rotate(-18 65 70)" />
+        <ellipse cx="130" cy="115" rx="22" ry="12" transform="rotate(25 130 115)" />
+        <circle cx="178" cy="48" r="14" /><circle cx="215" cy="72" r="8" /><circle cx="242" cy="40" r="5" />
+        <circle cx="268" cy="95" r="4" /><circle cx="192" cy="118" r="6" /><circle cx="118" cy="175" r="10" />
+        <circle cx="38" cy="185" r="18" /><circle cx="72" cy="222" r="7" /><circle cx="20" cy="255" r="9" />
+        <circle cx="155" cy="158" r="5" /><circle cx="295" cy="58" r="4" />
 
-        <!-- 左下墨團＋放射甩墨 -->
-        <ellipse cx="140" cy="585" rx="70" ry="46" transform="rotate(16 140 585)" />
-        <ellipse cx="220" cy="535" rx="36" ry="8" transform="rotate(-28 220 535)" />
-        <ellipse cx="82" cy="490" rx="30" ry="7" transform="rotate(68 82 490)" />
-        <circle cx="265" cy="592" r="13" />
-        <circle cx="305" cy="635" r="8" />
-        <circle cx="338" cy="655" r="4" />
-        <circle cx="268" cy="512" r="6" />
-        <circle cx="38" cy="655" r="18" />
+        <!-- 左下大塊潑墨與大量細滴 -->
+        <ellipse cx="105" cy="605" rx="66" ry="48" transform="rotate(14 105 605)" />
+        <ellipse cx="190" cy="555" rx="24" ry="10" transform="rotate(-30 190 555)" />
+        <circle cx="242" cy="602" r="15" /><circle cx="282" cy="635" r="10" /><circle cx="318" cy="655" r="6" />
+        <circle cx="352" cy="672" r="4" /><circle cx="228" cy="512" r="7" /><circle cx="52" cy="495" r="12" />
+        <circle cx="28" cy="455" r="6" /><circle cx="42" cy="662" r="20" /><circle cx="185" cy="665" r="9" />
+        <circle cx="272" cy="552" r="5" /><circle cx="110" cy="488" r="6" />
 
-        <!-- 右上墨團＋放射甩墨 -->
-        <ellipse cx="1095" cy="90" rx="68" ry="44" transform="rotate(15 1095 90)" />
-        <ellipse cx="1005" cy="140" rx="35" ry="9" transform="rotate(-28 1005 140)" />
-        <ellipse cx="975" cy="58" rx="30" ry="7" transform="rotate(12 975 58)" />
-        <circle cx="928" cy="50" r="8" />
-        <circle cx="955" cy="175" r="6" />
-        <circle cx="1032" cy="195" r="11" />
-        <circle cx="1162" cy="215" r="16" />
-        <circle cx="1140" cy="258" r="6" />
+        <!-- 右上大塊潑墨與大量細滴 -->
+        <ellipse cx="1125" cy="68" rx="62" ry="46" transform="rotate(15 1125 68)" />
+        <ellipse cx="1045" cy="120" rx="24" ry="11" transform="rotate(-24 1045 120)" />
+        <circle cx="992" cy="55" r="15" /><circle cx="945" cy="78" r="8" /><circle cx="912" cy="42" r="5" />
+        <circle cx="882" cy="92" r="4" /><circle cx="1015" cy="168" r="11" /><circle cx="1068" cy="195" r="6" />
+        <circle cx="1168" cy="198" r="17" /><circle cx="1138" cy="248" r="7" /><circle cx="955" cy="142" r="6" />
 
-        <!-- 右下墨團＋放射甩墨 -->
-        <ellipse cx="1065" cy="585" rx="72" ry="48" transform="rotate(-18 1065 585)" />
-        <ellipse cx="975" cy="535" rx="38" ry="8" transform="rotate(26 975 535)" />
-        <ellipse cx="1125" cy="485" rx="30" ry="8" transform="rotate(-65 1125 485)" />
-        <circle cx="925" cy="590" r="12" />
-        <circle cx="885" cy="622" r="7" />
-        <circle cx="848" cy="648" r="4" />
-        <circle cx="932" cy="505" r="6" />
-        <circle cx="1168" cy="495" r="17" />
+        <!-- 右下大塊潑墨與大量細滴 -->
+        <ellipse cx="1095" cy="610" rx="68" ry="50" transform="rotate(-16 1095 610)" />
+        <ellipse cx="1008" cy="555" rx="26" ry="12" transform="rotate(26 1008 555)" />
+        <circle cx="948" cy="598" r="15" /><circle cx="905" cy="632" r="9" /><circle cx="865" cy="658" r="6" />
+        <circle cx="828" cy="672" r="4" /><circle cx="962" cy="508" r="7" /><circle cx="1148" cy="488" r="14" />
+        <circle cx="1175" cy="442" r="6" /><circle cx="1020" cy="668" r="10" /><circle cx="1178" cy="668" r="18" />
+        <circle cx="918" cy="550" r="5" /><circle cx="1085" cy="480" r="6" />
+
+        <!-- 邊緣零星噴濺 -->
+        <circle cx="485" cy="55" r="9" /><circle cx="515" cy="38" r="5" /><circle cx="710" cy="48" r="11" />
+        <circle cx="435" cy="655" r="10" /><circle cx="620" cy="662" r="8" /><circle cx="755" cy="642" r="12" />
       </g>
     </svg>
 
@@ -640,17 +673,35 @@
       </svg>
     </div>
 
-    <!-- 左側人物框（紅底 ＋ 中空白色發光齒輪） -->
+    <!-- 左側人物框：完全填滿左邊、紅到白漸層、三個純白發光中空齒輪咬合旋轉 -->
     <div id="portrait-box">
-      <svg id="gear-bg" viewBox="0 0 200 200">
-        <g fill="none" stroke="#ffffff" stroke-width="6" stroke-linejoin="round">
-          <!-- 外圈齒輪 -->
-          <path d="M90,14 L110,14 L115,32 A70,70 0 0,1 134,40 L149,29 L163,43 L152,58 A70,70 0 0,1 160,77 L178,82 L178,102 L160,107 A70,70 0 0,1 152,126 L163,141 L149,155 L134,144 A70,70 0 0,1 115,152 L110,170 L90,170 L85,152 A70,70 0 0,1 66,144 L51,155 L37,141 L48,126 A70,70 0 0,1 40,107 L22,102 L22,82 L40,77 A70,70 0 0,1 48,58 L37,43 L51,29 L66,40 A70,70 0 0,1 85,32 Z" />
-          <!-- 內圈中空環 -->
-          <circle cx="100" cy="92" r="42" stroke-width="5" />
-          <circle cx="100" cy="92" r="24" stroke-width="3" stroke-dasharray="10 6" />
-        </g>
-      </svg>
+      <div class="gear-layer">
+        <!-- 大齒輪：12 齒經典工業齒輪 -->
+        <svg id="gear-1" class="gear" viewBox="0 0 200 200">
+          <g fill="none" stroke="#ffffff" stroke-width="6.5" stroke-linejoin="round">
+            <path d="M90,10 L110,10 L115,28 A72,72 0 0,1 135,36 L151,25 L165,39 L154,55 A72,72 0 0,1 162,75 L180,80 L180,100 L162,105 A72,72 0 0,1 154,125 L165,141 L151,155 L135,144 A72,72 0 0,1 115,152 L110,170 L90,170 L85,152 A72,72 0 0,1 65,144 L49,155 L35,141 L46,125 A72,72 0 0,1 38,105 L20,100 L20,80 L38,75 A72,72 0 0,1 46,55 L35,39 L49,25 L65,36 A72,72 0 0,1 85,28 Z" />
+            <circle cx="100" cy="90" r="44" stroke-width="5.5" />
+            <circle cx="100" cy="90" r="22" stroke-width="4" stroke-dasharray="14 8" />
+          </g>
+        </svg>
+
+        <!-- 中齒輪：8 齒粗獷齒輪 -->
+        <svg id="gear-2" class="gear" viewBox="0 0 200 200">
+          <g fill="none" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">
+            <path d="M84,18 L116,18 L120,40 A60,60 0 0,1 142,49 L161,36 L180,55 L167,74 A60,60 0 0,1 176,96 L196,100 L196,120 L176,124 A60,60 0 0,1 167,146 L180,165 L161,184 L142,171 A60,60 0 0,1 120,180 L116,200 L84,200 L80,180 A60,60 0 0,1 58,171 L39,184 L20,165 L33,146 A60,60 0 0,1 24,124 L4,120 L4,100 L24,96 A60,60 0 0,1 33,74 L20,55 L39,36 L58,49 A60,60 0 0,1 80,40 Z" />
+            <circle cx="100" cy="110" r="32" stroke-width="6" />
+          </g>
+        </svg>
+
+        <!-- 小齒輪：6 齒精密中空齒輪 -->
+        <svg id="gear-3" class="gear" viewBox="0 0 200 200">
+          <g fill="none" stroke="#ffffff" stroke-width="9" stroke-linejoin="round">
+            <path d="M86,20 L114,20 L119,44 A56,56 0 0,1 146,60 L170,48 L184,72 L162,88 A56,56 0 0,1 162,112 L184,128 L170,152 L146,140 A56,56 0 0,1 119,156 L114,180 L86,180 L81,156 A56,56 0 0,1 54,140 L30,152 L16,128 L38,112 A56,56 0 0,1 38,88 L16,72 L30,48 L54,60 A56,56 0 0,1 81,44 Z" />
+            <circle cx="100" cy="100" r="26" stroke-width="6" />
+          </g>
+        </svg>
+      </div>
+
       <div id="portrait-emoji">😎</div>
     </div>
 
