@@ -4,18 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>小青原・數學裁判：多項式</title>
-  <!-- 載入毛筆書法字體 -->
+  <!-- 載入毛筆字體 (Ma Shan Zheng) 與 像素字體 (Press Start 2P / Silkscreen) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Sans+TC:wght@500;700;900&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      /* 從你提供的 DR2 截圖吸色 */
-      --bar-red: #df4339;
+      --bar-red-top: #ee5c52;
+      --bar-red-bot: #c82f26;
       --bar-pink-line: #f42b78;
-      --top-blue-bg: rgba(26, 40, 82, 0.86);
-      --top-cyan-text: #5ea7eb;
-      --dialog-bg: rgba(18, 19, 17, 0.92);
+      --top-blue-bg: rgba(18, 28, 60, 0.88);
+      --top-cyan-glow: #5ea7eb;
       --cursor-orange: #e83d14;
       --splash-red: #d91408;
       --board-green: #1e3b2f;
@@ -29,7 +28,7 @@
     }
 
     body {
-      background-color: #0b0d14;
+      background-color: #000000;
       color: #fff;
       font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
       height: 100vh;
@@ -38,7 +37,7 @@
     }
 
     /* ================================================================
-       開場：毛筆大字「數學裁判 / 開庭！」＋ 不規則噴濺紅墨水
+       1. 開場：全黑紅墨噴濺 ＋ 一個一個字砸下來的毛筆大字
        ================================================================ */
     #intro-screen {
       position: fixed;
@@ -50,15 +49,22 @@
       align-items: center;
       cursor: pointer;
       overflow: hidden;
+      transition: opacity 0.6s ease;
     }
 
-    /* 用 SVG 畫出真正的噴濺墨水（不是模糊紅暈） */
     #splatter-svg {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
       pointer-events: none;
+      opacity: 0;
+      animation: splatterAppear 0.2s ease 0.08s forwards;
+    }
+
+    @keyframes splatterAppear {
+      from { opacity: 0; transform: scale(1.12); }
+      to { opacity: 1; transform: scale(1); }
     }
 
     .intro-title-wrap {
@@ -71,7 +77,6 @@
       z-index: 2;
     }
 
-    /* 底層血紅大字：數學裁判（一個一個字砸下來） */
     .brush-bg-group {
       display: flex;
       gap: 0.02em;
@@ -79,20 +84,18 @@
       font-size: clamp(5.5rem, 20vw, 17rem);
       color: var(--splash-red);
       line-height: 1;
-      text-shadow: 0 0 12px rgba(217, 20, 8, 0.35);
     }
 
     .bg-char {
       display: inline-block;
       opacity: 0;
-      animation: slamChar 0.32s cubic-bezier(0.2, 1.3, 0.4, 1) forwards;
+      animation: slamChar 0.3s cubic-bezier(0.2, 1.35, 0.4, 1) forwards;
     }
-    .bg-char:nth-child(1) { animation-delay: 0.1s; transform-origin: center; }
-    .bg-char:nth-child(2) { animation-delay: 0.28s; transform-origin: center; }
-    .bg-char:nth-child(3) { animation-delay: 0.46s; transform-origin: center; }
-    .bg-char:nth-child(4) { animation-delay: 0.64s; transform-origin: center; }
+    .bg-char:nth-child(1) { animation-delay: 0.12s; }
+    .bg-char:nth-child(2) { animation-delay: 0.28s; }
+    .bg-char:nth-child(3) { animation-delay: 0.44s; }
+    .bg-char:nth-child(4) { animation-delay: 0.6s; }
 
-    /* 上層白色毛筆大字：開庭！（接在後面用力砸上來） */
     .brush-fg-group {
       position: absolute;
       display: flex;
@@ -110,11 +113,11 @@
     .fg-char {
       display: inline-block;
       opacity: 0;
-      animation: slamFgChar 0.34s cubic-bezier(0.15, 1.4, 0.35, 1) forwards;
+      animation: slamFgChar 0.32s cubic-bezier(0.15, 1.4, 0.35, 1) forwards;
     }
-    .fg-char:nth-child(1) { animation-delay: 1.05s; }
-    .fg-char:nth-child(2) { animation-delay: 1.25s; }
-    .fg-char:nth-child(3) { animation-delay: 1.42s; }
+    .fg-char:nth-child(1) { animation-delay: 1.0s; }
+    .fg-char:nth-child(2) { animation-delay: 1.2s; }
+    .fg-char:nth-child(3) { animation-delay: 1.38s; }
 
     @keyframes slamChar {
       0% { opacity: 0; transform: scale(2.4) rotate(-8deg); }
@@ -128,15 +131,15 @@
       100% { opacity: 1; transform: scale(1) translateY(0); }
     }
 
-    /* 畫面微震效果 */
     .screen-shake {
-      animation: shakeImpact 0.25s ease;
+      animation: shakeImpact 0.28s ease;
     }
     @keyframes shakeImpact {
       0% { transform: translate(0, 0); }
-      25% { transform: translate(-8px, 6px); }
-      50% { transform: translate(7px, -5px); }
-      75% { transform: translate(-4px, 3px); }
+      20% { transform: translate(-10px, 7px); }
+      40% { transform: translate(8px, -6px); }
+      60% { transform: translate(-6px, 4px); }
+      80% { transform: translate(4px, -2px); }
       100% { transform: translate(0, 0); }
     }
 
@@ -147,7 +150,7 @@
       font-size: 1rem;
       letter-spacing: 4px;
       color: rgba(255, 255, 255, 0.9);
-      background: rgba(0, 0, 0, 0.72);
+      background: rgba(0, 0, 0, 0.75);
       padding: 6px 20px;
       border-bottom: 2px solid var(--splash-red);
       opacity: 0;
@@ -158,13 +161,44 @@
     @keyframes blinkHint { from { opacity: 1; } to { opacity: 0.35; } }
 
     /* ================================================================
-       主遊戲畫面：DR2 學級裁判介面（對齊圖1比例）
+       2. 主遊戲畫面 ＋ 全暗淡入遮罩
        ================================================================ */
     #game-screen {
       display: none;
       position: fixed;
       inset: 0;
-      background: radial-gradient(circle at 60% 42%, #2b3e5e 0%, #151f33 58%, #0a0c12 100%);
+      background: radial-gradient(circle at 62% 42%, #2b3e5e 0%, #151f33 58%, #0a0c12 100%);
+      overflow: hidden;
+    }
+
+    /* 開場全暗遮罩：從全黑慢慢亮起來 */
+    #dark-curtain {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      z-index: 15; /* 蓋在黑板和背景上，但對話框在 z-index: 25 可以先顯示旁白 */
+      opacity: 1;
+      pointer-events: none;
+      transition: opacity 2.2s ease-in-out;
+    }
+
+    #dark-curtain.lit {
+      opacity: 0;
+    }
+
+    /* 彈丸式鏡頭微動容器（包住黑板＋未來的小青原立繪） */
+    #camera-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: idleDrift 14s ease-in-out infinite alternate;
+    }
+
+    @keyframes idleDrift {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(-8px, 3px) scale(1.015); }
+      100% { transform: translate(8px, -2px) scale(1.01); }
     }
 
     /* 頂部跑馬燈列 */
@@ -173,52 +207,61 @@
       top: 0;
       left: 0;
       width: 100%;
-      height: 46px;
+      height: 52px;
       display: flex;
       align-items: center;
       z-index: 30;
       background: var(--top-blue-bg);
-      border-bottom: 2px solid rgba(94, 167, 235, 0.55);
+      border-bottom: 2px solid rgba(94, 167, 235, 0.65);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
       overflow: hidden;
     }
 
+    /* CASE 01：像素字體 */
     #case-badge {
-      background: #0a0a0d;
+      background: linear-gradient(180deg, #1b1c22 0%, #060608 100%);
       color: #fff;
       height: 100%;
       width: 24vw;
-      min-width: 180px;
+      min-width: 190px;
       max-width: 280px;
-      padding: 0 20px;
+      padding: 0 18px;
       display: flex;
       align-items: center;
-      gap: 12px;
-      font-family: "Courier New", monospace;
-      font-weight: 900;
-      font-size: 1.25rem;
-      letter-spacing: 2px;
+      justify-content: center;
+      gap: 10px;
+      font-family: "Press Start 2P", monospace;
+      font-size: 0.92rem;
+      letter-spacing: 1px;
       border-right: 3px solid #fff;
       flex-shrink: 0;
     }
 
     #case-badge .num {
       color: #ff3b3b;
-      font-size: 1.4rem;
+      text-shadow: 0 0 8px rgba(255, 59, 59, 0.8);
     }
 
+    /* CLASS TRIAL：中空發光像素字體 */
     #marquee-wrap {
       flex: 1;
       overflow: hidden;
       white-space: nowrap;
+      padding-right: 130px; /* 避開右上角加大的計槓框 */
     }
 
     #marquee-text {
       display: inline-block;
-      font-family: "Arial Black", sans-serif;
-      font-size: 1.65rem;
+      font-family: "Silkscreen", "Press Start 2P", monospace;
+      font-weight: 700;
+      font-size: 1.75rem;
       letter-spacing: 6px;
-      color: rgba(94, 167, 235, 0.58);
-      animation: scrollMarquee 16s linear infinite;
+      color: transparent;
+      -webkit-text-stroke: 1.6px var(--top-cyan-glow);
+      text-shadow:
+        0 0 8px rgba(94, 167, 235, 0.85),
+        0 0 16px rgba(94, 167, 235, 0.45);
+      animation: scrollMarquee 18s linear infinite;
     }
 
     @keyframes scrollMarquee {
@@ -226,73 +269,77 @@
       to { transform: translateX(-50%); }
     }
 
-    /* 右上角：計槓（正字）HUD */
+    /* 右上角：加大的計槓（正字）HUD */
     #tally-hud {
       position: fixed;
       top: 6px;
       right: 16px;
-      background: rgba(10, 10, 14, 0.92);
-      border: 2px solid #fff;
-      padding: 3px 12px;
+      background: linear-gradient(180deg, #1b1d26 0%, #090a0e 100%);
+      border: 3px solid #fff;
+      padding: 8px 18px;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 12px;
       z-index: 35;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.75);
     }
 
     #tally-hud .label {
-      font-size: 0.85rem;
+      font-size: 1rem;
       color: #ffd600;
       font-weight: 900;
       letter-spacing: 2px;
+      writing-mode: vertical-rl;
     }
 
-    #zheng-svg { width: 28px; height: 28px; }
+    #zheng-svg { width: 58px; height: 58px; }
     .stroke { stroke: rgba(255, 255, 255, 0.22); stroke-width: 9; stroke-linecap: square; }
-    .stroke.active { stroke: var(--bar-pink-line); }
+    .stroke.active {
+      stroke: var(--bar-pink-line);
+      filter: drop-shadow(0 0 6px var(--bar-pink-line));
+    }
 
-    /* ================= 左側角色大頭貼框（完整左半邊直式長方形，對齊圖1） ================= */
+    /* 左側完整直式大頭貼框（與頂部 CASE 01 同寬） */
     #portrait-box {
       position: fixed;
-      top: 46px;         /* 緊貼頂部 CASE 01 列下方 */
-      bottom: 184px;     /* 緊貼底部紅橫條上方 */
+      top: 52px;
+      bottom: 184px;
       left: 0;
-      width: 24vw;       /* 跟頂部 CASE 01 黑框同寬！ */
-      min-width: 180px;
+      width: 24vw;
+      min-width: 190px;
       max-width: 280px;
-      background: #e9e9e7;
+      background: linear-gradient(180deg, #f3f3f0 0%, #d4d4cf 100%);
       border-right: 4px solid #fff;
       display: flex;
       justify-content: center;
       align-items: center;
       overflow: hidden;
       z-index: 18;
-      box-shadow: 6px 0 18px rgba(0, 0, 0, 0.45);
+      box-shadow: 6px 0 18px rgba(0, 0, 0, 0.5);
     }
 
     #portrait-emoji {
       font-size: clamp(5rem, 11vw, 9rem);
-      filter: drop-shadow(3px 5px 0 rgba(0, 0, 0, 0.2));
+      filter: drop-shadow(3px 5px 0 rgba(0, 0, 0, 0.22));
     }
 
-    /* ================= 右側主舞台：墨綠色黑板（放段複第9頁題目與算式） ================= */
+    /* ================= 右側主舞台：墨綠色黑板 ＋ 前景立繪區 ================= */
     #blackboard-area {
       position: fixed;
-      top: 66px;
+      top: 76px;
       bottom: 204px;
-      left: calc(max(180px, min(24vw, 280px)) + 28px);
+      left: calc(max(190px, min(24vw, 280px)) + 28px);
       right: 28px;
       display: flex;
       justify-content: center;
       align-items: center;
-      z-index: 10;
     }
 
     #blackboard {
       width: 100%;
       height: 100%;
       max-width: 920px;
-      max-height: 460px;
+      max-height: 450px;
       background-color: var(--board-green);
       background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
       background-size: 20px 20px;
@@ -306,6 +353,26 @@
       flex-direction: column;
       gap: 16px;
       position: relative;
+      z-index: 1;
+    }
+
+    /* 預留：小青原站在黑板前面的立繪（後期可換成去背 PNG） */
+    #stage-character {
+      position: fixed;
+      bottom: 180px;
+      right: 6vw;
+      z-index: 12; /* 在黑板前面！ */
+      font-size: clamp(8rem, 18vw, 14rem);
+      filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.75));
+      pointer-events: none;
+      opacity: 0;
+      transform: translateX(30px);
+      transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #stage-character.show {
+      opacity: 1;
+      transform: translateX(0);
     }
 
     .board-tag {
@@ -320,7 +387,7 @@
 
     .board-problem {
       font-size: clamp(1.1rem, 2.2vw, 1.45rem);
-      line-height: 1.7;
+      line-height: 1.75;
       color: rgba(255, 255, 255, 0.94);
       letter-spacing: 1px;
     }
@@ -341,7 +408,7 @@
       padding-top: 10px;
     }
 
-    /* ================= 底部 UI ================= */
+    /* ================= 底部 UI（懷舊漸層風） ================= */
     #bottom-ui {
       position: fixed;
       bottom: 0;
@@ -350,12 +417,14 @@
       z-index: 25;
     }
 
+    /* 漸層懷舊人名橫條 */
     #name-bar {
       width: 100%;
       height: 40px;
-      background: var(--bar-red);
-      border-top: 2px solid #fff;
+      background: linear-gradient(180deg, var(--bar-red-top) 0%, var(--bar-red-bot) 100%);
+      border-top: 2px solid rgba(255, 255, 255, 0.85);
       border-bottom: 4px solid var(--bar-pink-line);
+      box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.25), 0 -4px 12px rgba(0, 0, 0, 0.45);
       display: flex;
       align-items: center;
       padding-left: 24px;
@@ -366,26 +435,47 @@
       font-weight: 700;
       letter-spacing: 5px;
       color: #fff;
-      text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.45);
+      text-shadow: 1px 2px 3px rgba(0, 0, 0, 0.65);
     }
 
+    /* 漸層懷舊棋盤格對話框 */
     #dialogue-box {
       width: 100%;
       height: 144px;
-      background-color: var(--dialog-bg);
-      background-image:
-        linear-gradient(45deg, rgba(255, 255, 255, 0.045) 25%, transparent 25%),
-        linear-gradient(-45deg, rgba(255, 255, 255, 0.045) 25%, transparent 25%),
-        linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.045) 75%),
-        linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.045) 75%);
-      background-size: 40px 40px;
-      background-position: 0 0, 0 20px, 20px -20px, -20px 0px;
+      background:
+        linear-gradient(180deg, rgba(28, 30, 34, 0.94) 0%, rgba(10, 11, 13, 0.97) 100%),
+        linear-gradient(45deg, rgba(255, 255, 255, 0.08) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(255, 255, 255, 0.08) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.08) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.08) 75%);
+      background-blend-mode: overlay, normal, normal, normal, normal;
+      background-size: 100% 100%, 44px 44px, 44px 44px, 44px 44px, 44px 44px;
+      background-position: 0 0, 0 0, 0 22px, 22px -22px, -22px 0px;
       padding: 24px 64px 20px 36px;
       position: relative;
       cursor: pointer;
     }
 
+    /* 加上懷舊微光棋盤遮罩，讓漸層感更明顯 */
+    #dialogue-box::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(45deg, rgba(255, 255, 255, 0.06) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(255, 255, 255, 0.06) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.06) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.06) 75%);
+      background-size: 42px 42px;
+      background-position: 0 0, 0 21px, 21px -21px, -21px 0px;
+      -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.15) 60%, rgba(0,0,0,0) 100%);
+      mask-image: linear-gradient(90deg, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.15) 60%, rgba(0,0,0,0) 100%);
+      pointer-events: none;
+    }
+
     #dialogue-text {
+      position: relative;
+      z-index: 2;
       font-size: 1.4rem;
       line-height: 1.65;
       letter-spacing: 1px;
@@ -393,19 +483,19 @@
       text-shadow: 1px 1px 3px #000;
     }
 
-    /* 右下角小滑鼠 */
     #next-cursor {
       position: absolute;
       right: 26px;
       bottom: 20px;
       width: 18px;
       height: 26px;
-      background: var(--cursor-orange);
+      background: linear-gradient(180deg, #ff5d38 0%, var(--cursor-orange) 100%);
       border-radius: 9px;
       border: 2px solid #fff;
-      box-shadow: 0 0 8px rgba(232, 61, 20, 0.8);
+      box-shadow: 0 0 8px rgba(232, 61, 20, 0.85);
       animation: pulseCursor 0.8s infinite alternate;
       display: none;
+      z-index: 3;
     }
 
     #next-cursor::after {
@@ -427,32 +517,34 @@
 </head>
 <body>
 
-  <!-- 1. 開場：一個字一個字砸下來的毛筆大字 ＋ 不規則噴濺紅墨水 -->
+  <!-- 1. 開場：紅墨噴濺 ＋ 逐字砸下的毛筆大字 -->
   <div id="intro-screen" onclick="enterTrial()">
     <svg id="splatter-svg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">
-      <!-- 左上噴濺 -->
-      <path fill="#d91408" d="M60,80 C90,50 140,70 120,110 C110,130 70,135 55,110 Z" />
-      <circle fill="#d91408" cx="155" cy="70" r="14" />
-      <circle fill="#d91408" cx="185" cy="105" r="7" />
-      <circle fill="#d91408" cx="40" cy="155" r="18" />
-      <circle fill="#d91408" cx="110" cy="185" r="6" />
-      <!-- 左下噴濺 -->
-      <path fill="#d91408" d="M120,540 C160,510 210,560 180,610 C150,645 95,620 100,575 Z" />
-      <circle fill="#d91408" cx="70" cy="510" r="12" />
-      <circle fill="#d91408" cx="235" cy="600" r="16" />
-      <circle fill="#d91408" cx="280" cy="635" r="8" />
-      <circle fill="#d91408" cx="40" cy="640" r="22" />
-      <!-- 右上噴濺 -->
-      <path fill="#d91408" d="M1020,75 C1060,40 1125,65 1110,120 C1095,160 1030,150 1015,110 Z" />
-      <circle fill="#d91408" cx="980" cy="115" r="11" />
-      <circle fill="#d91408" cx="1155" cy="155" r="19" />
-      <circle fill="#d91408" cx="930" cy="60" r="8" />
-      <!-- 右下噴濺 -->
-      <path fill="#d91408" d="M980,530 C1030,490 1090,540 1070,600 C1045,650 970,625 965,570 Z" />
-      <circle fill="#d91408" cx="1125" cy="520" r="15" />
-      <circle fill="#d91408" cx="1150" cy="610" r="24" />
-      <circle fill="#d91408" cx="910" cy="615" r="10" />
-      <circle fill="#d91408" cx="1065" cy="465" r="7" />
+      <!-- 強化噴濺感的鋸齒狀紅墨與飛散細點 -->
+      <path fill="#d91408" d="M35,55 L95,20 L115,65 L165,45 L140,95 L185,125 L125,130 L110,180 L75,135 L20,150 L50,100 Z" />
+      <circle fill="#d91408" cx="205" cy="80" r="9" />
+      <circle fill="#d91408" cx="235" cy="112" r="5" />
+      <circle fill="#d91408" cx="155" cy="175" r="7" />
+      <circle fill="#d91408" cx="28" cy="210" r="12" />
+      <circle fill="#d91408" cx="18" cy="242" r="5" />
+
+      <path fill="#d91408" d="M90,510 L145,480 L165,535 L220,545 L185,590 L215,645 L150,625 L110,675 L95,610 L35,620 L70,565 Z" />
+      <circle fill="#d91408" cx="245" cy="595" r="11" />
+      <circle fill="#d91408" cx="282" cy="625" r="6" />
+      <circle fill="#d91408" cx="62" cy="465" r="8" />
+      <circle fill="#d91408" cx="315" cy="650" r="4" />
+
+      <path fill="#d91408" d="M1010,45 L1075,10 L1105,65 L1165,40 L1145,105 L1190,145 L1120,140 L1100,195 L1055,140 L995,155 L1035,100 Z" />
+      <circle fill="#d91408" cx="965" cy="85" r="10" />
+      <circle fill="#d91408" cx="930" cy="58" r="5" />
+      <circle fill="#d91408" cx="1015" cy="185" r="6" />
+      <circle fill="#d91408" cx="1165" cy="215" r="11" />
+
+      <path fill="#d91408" d="M975,520 L1040,480 L1065,540 L1135,530 L1105,590 L1155,650 L1075,635 L1030,685 L1005,620 L935,630 L975,575 Z" />
+      <circle fill="#d91408" cx="910" cy="580" r="10" />
+      <circle fill="#d91408" cx="875" cy="615" r="5" />
+      <circle fill="#d91408" cx="1165" cy="495" r="12" />
+      <circle fill="#d91408" cx="1095" cy="450" r="6" />
     </svg>
 
     <div class="intro-title-wrap" id="intro-shake-wrap">
@@ -474,6 +566,9 @@
 
   <!-- 2. 主畫面 -->
   <div id="game-screen">
+    <!-- 開場全暗遮罩 -->
+    <div id="dark-curtain"></div>
+
     <!-- 頂部列 -->
     <div id="top-bar">
       <div id="case-badge">CASE <span class="num">01</span></div>
@@ -484,7 +579,7 @@
       </div>
     </div>
 
-    <!-- 右上角計槓 -->
+    <!-- 右上角加大的計槓框 -->
     <div id="tally-hud">
       <div class="label">計槓</div>
       <svg id="zheng-svg" viewBox="0 0 100 100">
@@ -498,28 +593,32 @@
 
     <!-- 左側完整直式大頭貼框 -->
     <div id="portrait-box">
-      <div id="portrait-emoji">😎</div>
+      <div id="portrait-emoji">🏫</div>
     </div>
 
-    <!-- 中央偏右：墨綠色黑板（段複第9頁） -->
-    <div id="blackboard-area">
-      <div id="blackboard">
-        <div class="board-tag">f(x) 的構造假設法</div>
-        <div class="board-problem">
-          2. 已知 f(x) 為一個<span style="color:#ffd600;">三次多項式</span>，<br>
-          &nbsp;&nbsp;&nbsp;&nbsp;f(1) = f(2) = 0，f(-1) = -6，f(3) = 14，<br>
-          &nbsp;&nbsp;&nbsp;&nbsp;則 f(-2) = <span class="blank">？</span>。
+    <!-- 彈丸式鏡頭微動區（黑板 ＋ 小青原前景立繪） -->
+    <div id="camera-stage">
+      <div id="blackboard-area">
+        <div id="blackboard">
+          <div class="board-tag">f(x) 的構造假設法</div>
+          <div class="board-problem">
+            2. 已知 f(x) 為一個<span style="color:#ffd600;">三次多項式</span>，<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;f(1) = f(2) = 0，f(-1) = -6，f(3) = 14，<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;則 f(-2) = <span class="blank">？</span>。
+          </div>
+          <div class="board-hint">（小青原的解題過程將會寫在這塊黑板上）</div>
         </div>
-        <div class="board-hint">（接下來解題過程將會一行一行寫在這塊黑板上）</div>
       </div>
+
+      <!-- 預留：小青原站在黑板前面的立繪 -->
+      <div id="stage-character">😎</div>
     </div>
 
-    <!-- 底部對話框 -->
+    <!-- 底部對話框（懷舊漸層風） -->
     <div id="bottom-ui">
       <div id="name-bar">
         <span id="speaker-name">旁白</span>
       </div>
-
       <div id="dialogue-box" onclick="handleDialogueClick()">
         <div id="dialogue-text"></div>
         <div id="next-cursor"></div>
@@ -528,37 +627,48 @@
   </div>
 
   <script>
-    // 你的新台詞
     const scriptData = [
       {
         speaker: "旁白",
         emoji: "🏫",
-        text: "（教室裡，小青原正在講解段考複習教材）"
+        text: "（教室裡，小青原正在講解段考複習教材）",
+        lightUp: false,
+        showChar: false
       },
       {
         speaker: "旁白",
         emoji: "⚔️",
-        text: "（只要小青原出錯了，就請用言彈論破小青原）"
+        text: "（只要小青原出錯了，就請用言彈論破小青原）",
+        lightUp: false,
+        showChar: false
       },
       {
         speaker: "旁白",
         emoji: "🔥",
-        text: "（記滿五次就可以把小青原處刑）"
+        text: "（記滿五次就可以把小青原處刑）",
+        lightUp: true, // 講完開場說明，畫面慢慢亮起來！
+        showChar: false
       },
       {
         speaker: "小青原",
         emoji: "📘",
-        text: "哦麻煩翻到段複第9頁。"
+        text: "哦麻煩翻到段複第9頁。",
+        lightUp: true,
+        showChar: true
       },
       {
         speaker: "小青原",
         emoji: "🤔",
-        text: "這個題目哦，已經講過很多次了，看到他給你四個函數假設就要想到什麼？"
+        text: "這個題目哦，已經講過很多次了，看到他給你四個函數假設就要想到什麼？",
+        lightUp: true,
+        showChar: true
       },
       {
         speaker: "小青原",
         emoji: "😎",
-        text: "構造假設法！有沒有，你看我們講義都有把解題關鍵標出來欸，真是個暖男欸，sweet"
+        text: "構造假設法！有沒有，你看我們講義都有把解題關鍵標出來欸，真是個暖男欸，sweet",
+        lightUp: true,
+        showChar: true
       }
     ];
 
@@ -567,11 +677,10 @@
     let typingTimer = null;
     let isTyping = false;
 
-    // 讓「開庭！」砸下時觸發微震
     setTimeout(() => {
       const wrap = document.getElementById("intro-shake-wrap");
       if (wrap) wrap.classList.add("screen-shake");
-    }, 1050);
+    }, 1000);
 
     function enterTrial() {
       document.getElementById("intro-screen").style.display = "none";
@@ -584,6 +693,23 @@
       const line = scriptData[currentIndex];
       document.getElementById("speaker-name").textContent = line.speaker;
       document.getElementById("portrait-emoji").textContent = line.emoji;
+
+      // 控制畫面從全暗慢慢亮起來
+      const curtain = document.getElementById("dark-curtain");
+      if (line.lightUp) {
+        curtain.classList.add("lit");
+      } else {
+        curtain.classList.remove("lit");
+      }
+
+      // 控制黑板前面立繪的出場與切換
+      const stageChar = document.getElementById("stage-character");
+      if (line.showChar) {
+        stageChar.textContent = line.emoji;
+        stageChar.classList.add("show");
+      } else {
+        stageChar.classList.remove("show");
+      }
 
       const textEl = document.getElementById("dialogue-text");
       const cursorEl = document.getElementById("next-cursor");
