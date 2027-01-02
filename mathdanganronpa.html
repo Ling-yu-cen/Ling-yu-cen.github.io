@@ -1,8 +1,19 @@
+<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>小青原・數學裁判 </title>
+  <title>小青原：學級裁判特別篇—數學裁判</title>
+  <link rel="icon" type="image/png" href="mono1.png">
+  <link rel="preload" as="image" href="normal.png">
+  <link rel="preload" as="image" href="ask.png">
+  <link rel="preload" as="image" href="panic.png">
+  <link rel="preload" as="image" href="cheat.png">
+  <link rel="preload" as="image" href="mono1.png">
+  <link rel="preload" as="image" href="mono2.png">
+  <link rel="preload" as="image" href="mono3.png">
+  <link rel="preload" as="image" href="ronpa.png">
+  <link rel="preload" as="image" href="santa.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Sans+TC:wght@500;700;900&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
@@ -121,6 +132,10 @@
     #monokuma-stage.fade-out { opacity: 0; }
     #monokuma-stage.align-dialog {
       padding-bottom: var(--dlg-h);
+    }
+    #monokuma-stage.align-dialog #monokuma-img {
+      max-height: 58dvh;
+      max-width: 70vw;
     }
     #monokuma-img {
       max-height: 78dvh; max-width: 85vw; object-fit: contain;
@@ -312,11 +327,11 @@
     }
     #stage-char-wrap.show { opacity: 1; transform: translateX(0); }
     #stage-char-img {
-      max-height: 58dvh; max-width: 42vw; object-fit: contain; object-position: bottom center;
+      max-height: 70dvh; max-width: 48vw; object-fit: contain; object-position: bottom center;
       filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.78));
       transition: max-height 0.4s ease;
     }
-    #stage-char-wrap.debate-zoom #stage-char-img { max-height: 70dvh; }
+    #stage-char-wrap.debate-zoom #stage-char-img { max-height: 80dvh; }
 
     /* ================= 大字特寫：「構造假設法！」 ================= */
     #big-callout {
@@ -614,7 +629,7 @@
       #revolver-btn { width: 64px; height: 64px; }
       #bullet-shell { min-width: 170px; height: 46px; padding: 0 28px 0 18px; }
       #bullet-switch-hint { left: 16px; bottom: 4px; font-size: 0.7rem; }
-      #stage-char-img { max-height: 44dvh; }
+      #stage-char-img { max-height: 54dvh; }
     }
   </style>
 </head>
@@ -851,7 +866,7 @@
   </div>
 
   <script>
-    const REWARD_VIDEO_URL = "https://www.youtube.com/watch?v=dQw4w9WgXcQ"; // ← 換成你的獎勵影片連結
+    const REWARD_VIDEO_URL = "https://youtu.be/RwOasnlxVc4?si=8kc_IxG2p1zKCIKg";
 
     const EMOTION = {
       normal: "normal.png",
@@ -862,6 +877,16 @@
       mono2:  "mono2.png",
       mono3:  "mono3.png"
     };
+
+    // 預先載入並解碼所有立繪，徹底消除切換延遲
+    const PRELOADED_IMAGES = {};
+    [...Object.values(EMOTION), "ronpa.png", "santa.png"].forEach(src => {
+      const img = new Image();
+      img.decoding = "sync";
+      img.src = src;
+      if (img.decode) { img.decode().catch(() => {}); }
+      PRELOADED_IMAGES[src] = img;
+    });
 
     const AUDIO_PATHS = { bgmTrial: "", seBullet: "", seRonpa: "", seWrong: "" };
     function playSE(key) {
@@ -889,7 +914,7 @@
           { speaker: "黑白熊", emotion: "mono1", text: "每看到一個算式裡致命的錯誤，就請用正確[言彈]論破小青原喔～♪" },
           { speaker: "黑白熊", emotion: "mono3", text: "若是用到了錯誤的[言彈]……就換各位[超高校級的偵探]被處刑了！唔噗噗噗噗！真是令人感到絕望啊！" },
           { speaker: "黑白熊", emotion: "mono2", text: "成功累積論破小青原[5次]就可以將小青原[處刑]！！！呀哈哈哈哈！太讓人期待了！" },
-          { speaker: "黑白熊", emotion: "mono1", text: "準備好了嗎！那麼，[數學裁判，開庭！]", fadeOutMono: true }
+          { speaker: "黑白熊", emotion: "mono1", text: "準備好了嗎！那麼，[數學裁判，開庭！]。", fadeOutMono: true }
         ],
         next: "intro"
       },
@@ -906,8 +931,8 @@
         label: "第 1 槓：假設 f(x) 的陷阱", tally: 0, boardLines: [],
         lines: [
           { speaker: "小青原", emotion: "normal", text: "所以哦，這題我們要用什麼假設法？來那個誰，育蓁回答一下。", lightUp: true, showPortrait: true, showChar: true },
-          { speaker: "張育蓁", emotion: "normal", text: "ax³ + bx² + cx + d", lightUp: true, showPortrait: false, showChar: true },
-          { speaker: "小青原", emotion: "ask", text: "你確定你要假設 ax³ + bx² + cx + d 嗎？你覺得這樣做好嗎？這樣做會是一場災難，That's a disaster, catastrophe.", lightUp: true, showPortrait: true, showChar: true },
+          { speaker: "張育蓁", emotion: "normal", text: "ax³ + bx² + cx + d。", lightUp: true, showPortrait: false, showChar: true },
+          { speaker: "小青原", emotion: "ask", text: "你確定你要假設 ax³ + bx² + cx + d 嗎？你覺得這樣做好嗎？這樣做會是一場災難，That's a disaster, catastrophe.。", lightUp: true, showPortrait: true, showChar: true },
           { speaker: "小青原", emotion: "normal", text: "所以我們直接用構造假設法，f(x) = (x+1)(x-2)(ax+b)。", lightUp: true, showPortrait: true, showChar: true, addBoardWrong: "f(x) = (x+1)(x-2)(ax+b)" }
         ],
         debate: {
@@ -964,13 +989,13 @@
         debate: {
           stmts: [
             { text: "不會算我現在就吃板擦自殺。", weak: false },
-            { text: "乘開就是 6a + b = 14", weak: true },
+            { text: "乘開就是 6a + b = 14。", weak: true },
             { text: "這兩式等一下就能解聯立了。", weak: false }
           ],
           bullets: [
             { id: "b1", name: "分配律要全部乘開，b 項漏掉了！" },
             { id: "b2", name: "常數項是 14" },
-            { id: "b3", name: "退坑補教界" }
+            { id: "b3", name: "退出補教界" }
           ],
           answer: "b1"
         },
@@ -988,12 +1013,12 @@
         debate: {
           stmts: [
             { text: "兩式相加就能把 a 消掉。", weak: false },
-            { text: "b = 1 代回去，a = 1", weak: true },
+            { text: "b = 1 代回去，a = 1。", weak: true },
             { text: "8b = 8，所以 b = 1。", weak: false }
           ],
           bullets: [
             { id: "b1", name: "兩式相減" },
-            { id: "b2", name: "6a + 2 = 14" },
+            { id: "b2", name: "6a + 2b = 14" },
             { id: "b3", name: "8b = 8" }
           ],
           answer: "b2"
@@ -1038,7 +1063,7 @@
         ],
         debate: {
           isFinal: true,
-          stmts: [{ text: "最後就讓老師賴這一次，也就這麼一次而已", weak: true, isFinal: true }],
+          stmts: [{ text: "最後就讓老師賴這一次，也就這麼一次而已。", weak: true, isFinal: true }],
           bullets: [
             { id: "b_fin", name: "正字已集滿 5 槓" },
             { id: "b_fake", name: "算了吧原諒他" }
@@ -1147,7 +1172,8 @@
         bossOverlay.classList.remove("active");
         monoStage.classList.add("active");
         monoStage.classList.toggle("align-dialog", line.emotion === "mono1");
-        monoImg.src = EMOTION[line.emotion] || EMOTION.mono1;
+        const mSrc = EMOTION[line.emotion] || EMOTION.mono1;
+        if (monoImg.getAttribute("src") !== mSrc) monoImg.src = mSrc;
         triggerHop(monoImg);
         pBox.classList.remove("show", "panic-shake");
         sWrap.classList.remove("show");
@@ -1162,8 +1188,8 @@
         monoStage.classList.remove("active");
         bossOverlay.classList.remove("active");
         const src = EMOTION[line.emotion] || EMOTION.normal;
-        pImg.src = src;
-        sImg.src = src;
+        if (pImg.getAttribute("src") !== src) pImg.src = src;
+        if (sImg.getAttribute("src") !== src) sImg.src = src;
 
         document.getElementById("dark-curtain").classList.toggle("lit", !!line.lightUp);
         pBox.classList.toggle("show", !!line.showPortrait);
@@ -1187,17 +1213,34 @@
         }
       }
 
-      // 逐字打字（同時支援 [紅字] 標記）
+      // 逐字打字（即時顯示 [紅字] 標記）
       const textEl = document.getElementById("dialogue-text");
       const cursorEl = document.getElementById("next-cursor");
-      const plainText = line.text.replace(/[\[\]]/g, "");
-      textEl.textContent = ""; cursorEl.style.display = "none";
+      textEl.innerHTML = ""; cursorEl.style.display = "none";
+      // 將文字拆成 { ch, isRed } 陣列
+      const charList = [];
+      let inRed = false;
+      for (let i = 0; i < line.text.length; i++) {
+        const c = line.text[i];
+        if (c === "[") { inRed = true; continue; }
+        if (c === "]") { inRed = false; continue; }
+        charList.push({ ch: c, isRed: inRed });
+      }
       charIdx = 0; isTyping = true;
 
       clearInterval(typingTimer);
       typingTimer = setInterval(() => {
-        if (charIdx < plainText.length) {
-          textEl.textContent += plainText.charAt(charIdx);
+        if (charIdx < charList.length) {
+          let html = "";
+          let curRed = false;
+          for (let j = 0; j <= charIdx; j++) {
+            const item = charList[j];
+            if (item.isRed && !curRed) { html += '<span class="kw-red">'; curRed = true; }
+            else if (!item.isRed && curRed) { html += '</span>'; curRed = false; }
+            html += item.ch;
+          }
+          if (curRed) html += '</span>';
+          textEl.innerHTML = html;
           charIdx++;
         } else {
           finishTyping();
@@ -1300,9 +1343,12 @@
 
         setTimeout(() => {
           cutin.classList.remove("active");
-          // 觸發玻璃碎裂特效
+          // 每次論破都觸發玻璃碎裂特效
           const shatter = document.getElementById("glass-shatter");
-          shatter.classList.remove("active"); void shatter.offsetWidth; shatter.classList.add("active");
+          shatter.classList.remove("active");
+          void shatter.offsetWidth;
+          shatter.classList.add("active");
+          setTimeout(() => { shatter.classList.remove("active"); }, 900);
 
           const newBoard = [...st.boardLines];
           if (st.fixedBoard) newBoard.push(st.fixedBoard);
@@ -1343,9 +1389,3 @@
   </script>
 </body>
 </html>
-'''
-
-with open("index.html", "w", encoding="utf-8") as f:
-    f.write(html_content)
-
-print("Final index.html generated successfully.")
