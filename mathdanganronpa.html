@@ -822,7 +822,7 @@
         <ol>
           <li><strong>看準破綻：</strong>議論開始後，畫面上會出現<strong>黃橘色發言</strong>。</li>
           <li><strong>切換言彈：</strong>點擊左下角<strong>左輪彈巢或子彈言彈</strong>，選到正確證據。</li>
-          <li><strong>點擊論破：</strong>對準黃橘色破綻句點下去！集滿 5 槓就能處刑小青原！</li>
+          <li><strong>點擊論破：</strong>對準黃橘色破綻句點下去，集滿 5 槓就能處刑小青原！</li>
         </ol>
         <button class="modal-btn" onclick="closeTutorial()">了解！繼續裁判</button>
       </div>
@@ -914,7 +914,7 @@
           { speaker: "黑白熊", emotion: "mono1", text: "每看到一個算式裡致命的錯誤，就請用正確[言彈]論破小青原喔～♪" },
           { speaker: "黑白熊", emotion: "mono3", text: "若是用到了錯誤的[言彈]……就換各位[超高校級的偵探]被處刑了！唔噗噗噗噗！真是令人感到絕望啊！" },
           { speaker: "黑白熊", emotion: "mono2", text: "成功累積論破小青原[5次]就可以將小青原[處刑]！！！呀哈哈哈哈！太讓人期待了！" },
-          { speaker: "黑白熊", emotion: "mono1", text: "準備好了嗎！那麼，[數學裁判，開庭！]。", fadeOutMono: true }
+          { speaker: "黑白熊", emotion: "mono1", text: "準備好了嗎！那麼，[數學裁判，開庭！]", fadeOutMono: true }
         ],
         next: "intro"
       },
@@ -923,7 +923,7 @@
         lines: [
           { speaker: "小青原", emotion: "normal", text: "哦，麻煩翻到段複第 9 頁，看到上面的例題哦。", lightUp: true, showPortrait: true, showChar: true },
           { speaker: "小青原", emotion: "ask", text: "這個題目哦，已經講過很多次了，看到他給你四個函數假設就要想到什麼？", lightUp: true, showPortrait: true, showChar: true },
-          { speaker: "小青原", emotion: "normal", text: "構造假設法！你看我們講義都有把解題關鍵標出來欸，有沒有，真是個暖男欸，sweet。", lightUp: true, showPortrait: true, showChar: true, bigCallout: true }
+          { speaker: "小青原", emotion: "normal", text: "構造假設法！你看我們講義都有把解題關鍵標出來欸，有沒有，真是個暖男欸，sweet.", lightUp: true, showPortrait: true, showChar: true, bigCallout: true }
         ],
         next: "s1"
       },
@@ -932,7 +932,7 @@
         lines: [
           { speaker: "小青原", emotion: "normal", text: "所以哦，這題我們要用什麼假設法？來那個誰，育蓁回答一下。", lightUp: true, showPortrait: true, showChar: true },
           { speaker: "張育蓁", emotion: "normal", text: "ax³ + bx² + cx + d。", lightUp: true, showPortrait: false, showChar: true },
-          { speaker: "小青原", emotion: "ask", text: "你確定你要假設 ax³ + bx² + cx + d 嗎？你覺得這樣做好嗎？這樣做會是一場災難，That's a disaster, catastrophe.。", lightUp: true, showPortrait: true, showChar: true },
+          { speaker: "小青原", emotion: "ask", text: "你確定你要假設 ax³ + bx² + cx + d 嗎？你覺得這樣做好嗎？這樣做會是一場災難，That's a disaster, catastrophe.", lightUp: true, showPortrait: true, showChar: true },
           { speaker: "小青原", emotion: "normal", text: "所以我們直接用構造假設法，f(x) = (x+1)(x-2)(ax+b)。", lightUp: true, showPortrait: true, showChar: true, addBoardWrong: "f(x) = (x+1)(x-2)(ax+b)" }
         ],
         debate: {
@@ -944,7 +944,7 @@
           bullets: [
             { id: "b1", name: "f(x) = (x-1)(x-2)(ax+b) 才對！" },
             { id: "b2", name: "f(-1) = -6 的條件" },
-            { id: "b3", name: "暖男講義的標註" }
+            { id: "b3", name: "That's a disaster, catastrophe." }
           ],
           answer: "b1"
         },
@@ -958,12 +958,12 @@
         label: "第 2 槓：代入 f(-1) = -6", tally: 1, boardLines: ["f(x) = (x-1)(x-2)(ax+b)"],
         lines: [
           { speaker: "小青原", emotion: "normal", text: "好，那接下來代入下一個條件。", lightUp: true, showPortrait: true, showChar: true },
-          { speaker: "小青原", emotion: "normal", text: "以前我讀建中的時候，台南市建興國中，這個是最基本的，每個同學都會算欸。", lightUp: true, showPortrait: true, showChar: true },
+          { speaker: "小青原", emotion: "normal", text: "這題以前我讀建中的時候，台南市建興國中，這個是最基本的，每個同學都會算欸。", lightUp: true, showPortrait: true, showChar: true },
           { speaker: "小青原", emotion: "ask", text: "(-1-1)(-1-2)(-a+b) = (-2)(-3)(-a+b) = -6(-a+b) = -6，完全正確！", lightUp: true, showPortrait: true, showChar: true, addBoardWrong: "f(-1) = (-2)(-3)(-a+b) = -6(-a+b)" }
         ],
         debate: {
           stmts: [
-            { text: "以前我讀建中的時候每個都會算欸！", weak: false },
+            { text: "完全正確！", weak: false },
             { text: "(-2)(-3) 等於 -6 嘛！", weak: true },
             { text: "這一步根本連草履蟲都會算。", weak: false }
           ],
@@ -976,7 +976,7 @@
         },
         afterLines: [
           { speaker: "小青原", emotion: "panic", text: "No, that's wrong!（台式英文）", lightUp: true, showPortrait: true, showChar: true },
-          { speaker: "小青原", emotion: "panic", text: "我是在測試有沒有在聽啦……好啦，負負得正，+6(-a+b) = -6a+6b = -6，第二槓！", lightUp: true, showPortrait: true, showChar: true }
+          { speaker: "小青原", emotion: "panic", text: "我是在測試你們有沒有在聽啦……好啦，負負得正，+6(-a+b) = -6a+6b = -6，第二槓！", lightUp: true, showPortrait: true, showChar: true }
         ],
         fixedBoard: "-6a + 6b = -6", next: "s3"
       },
@@ -990,17 +990,17 @@
           stmts: [
             { text: "不會算我現在就吃板擦自殺。", weak: false },
             { text: "乘開就是 6a + b = 14。", weak: true },
-            { text: "這兩式等一下就能解聯立了。", weak: false }
+            { text: "這兩式就能解聯立了。", weak: false }
           ],
           bullets: [
-            { id: "b1", name: "分配律要全部乘開，b 項漏掉了！" },
-            { id: "b2", name: "常數項是 14" },
-            { id: "b3", name: "退出補教界" }
+            { id: "b1", name: "分配律要全部乘開，b 項漏乘了" },
+            { id: "b2", name: "我現在去智元數學來得及嗎" },
+            { id: "b3", name: "小青原退出補教界" }
           ],
           answer: "b1"
         },
         afterLines: [
-          { speaker: "小青原", emotion: "panic", text: "欸不是、我只是手滑漏寫一個 2 而已！這樣也要計喔？！", lightUp: true, showPortrait: true, showChar: true }
+          { speaker: "小青原", emotion: "panic", text: "欸不是、我只是手滑寫錯而已！這樣也要計喔？！", lightUp: true, showPortrait: true, showChar: true }
         ],
         fixedBoard: "6a + 2b = 14", next: "s4"
       },
@@ -1019,7 +1019,7 @@
           bullets: [
             { id: "b1", name: "兩式相減" },
             { id: "b2", name: "6a + 2b = 14" },
-            { id: "b3", name: "8b = 8" }
+            { id: "b3", name: "我不知道我是智元的兵" }
           ],
           answer: "b2"
         },
@@ -1041,12 +1041,12 @@
           stmts: [
             { text: "What does this mean?", weak: false },
             { text: "三個負數相乘，答案是 36！", weak: true },
-            { text: "完整的 f(x) = (x-1)(x-2)(2x+1)", weak: false }
+            { text: "(我是絕對會賴皮的。）", weak: false }
           ],
           bullets: [
             { id: "b1", name: "負負得正" },
             { id: "b2", name: "奇數個負數相乘為負數" },
-            { id: "b3", name: "常數項假設" }
+            { id: "b3", name: "高中補習選薪哲" }
           ],
           answer: "b2"
         },
@@ -1071,7 +1071,7 @@
           answer: "b_fin"
         },
         afterLines: [
-          { speaker: "學生", emotion: "normal", text: "小青原，你再賴皮我們要去 14 樓上智元數學了。", lightUp: true, showPortrait: false, showChar: true },
+          { speaker: "學生", emotion: "normal", text: "小青原你再賴皮我們要去 14 樓上智元數學了。", lightUp: true, showPortrait: false, showChar: true },
           { speaker: "小青原", emotion: "panic", text: "……好啦！！好、好。下一堂課請飲料啦！", lightUp: true, showPortrait: true, showChar: true },
           { speaker: "黑白熊", emotion: "mono2", isMonoLine: true, text: "唔噗噗噗噗～！[恭喜成功處刑小青原！] 呀哈哈哈哈！看到那傢伙在被處刑前拼命賴皮、滿臉絕望的表情，本熊可是覺得無比的暢快、無比的美好啊～！", showRewardAfter: true }
         ],
