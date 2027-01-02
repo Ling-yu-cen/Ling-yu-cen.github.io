@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+html_content = '''<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>小青原・數學裁判：多項式（含第一槓議論與論破）</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>小青原・數學裁判：多項式構造假設法</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Sans+TC:wght@500;700;900&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
@@ -16,21 +16,25 @@
       --board-green: #1e3b2f;
       --board-wood: #6e4a2e;
       --dr-yellow: #ffb703;
+      --dlg-h: 144px;
+      --name-h: 40px;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     body {
       background-color: #000;
       color: #fff;
       font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
-      height: 100vh;
+      height: 100dvh;
+      width: 100vw;
       overflow: hidden;
       user-select: none;
+      touch-action: manipulation;
     }
 
     /* ================================================================
-       1. 開場：密集飛濺紅墨 ＋ 逐字砸下的毛筆大字
+       1. 開場：密集飛濺紅墨 ＋ 逐字砸下的毛筆大字（開庭！無黑邊描邊）
        ================================================================ */
     #intro-screen {
       position: fixed; inset: 0; background-color: #000; z-index: 100;
@@ -56,7 +60,7 @@
     .brush-bg-group {
       display: flex; gap: 0.02em;
       font-family: "Ma Shan Zheng", "KaiTi", "DFKai-SB", serif;
-      font-size: clamp(5.5rem, 20vw, 17rem); color: var(--splash-red); line-height: 1;
+      font-size: clamp(4.2rem, 20vw, 17rem); color: var(--splash-red); line-height: 1;
     }
     .bg-char { display: inline-block; opacity: 0; animation: slamChar 0.3s cubic-bezier(0.2, 1.35, 0.4, 1) forwards; }
     .bg-char:nth-child(1) { animation-delay: 0.12s; }
@@ -67,9 +71,9 @@
     .brush-fg-group {
       position: absolute; display: flex;
       font-family: "Ma Shan Zheng", "KaiTi", "DFKai-SB", serif;
-      font-size: clamp(5rem, 19vw, 15.5rem); color: #fff;
+      font-size: clamp(4rem, 19.5vw, 16rem); color: #fff;
       transform: rotate(-8deg);
-      text-shadow: 6px 6px 0 #000, -4px -4px 0 #000, 4px -4px 0 #000, -4px 4px 0 #000;
+      text-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
     }
     .fg-char { display: inline-block; opacity: 0; animation: slamFgChar 0.32s cubic-bezier(0.15, 1.4, 0.35, 1) forwards; }
     .fg-char:nth-child(1) { animation-delay: 1.0s; }
@@ -97,14 +101,14 @@
     #intro-hint {
       position: absolute; bottom: 32px; z-index: 5; font-size: 1rem; letter-spacing: 4px;
       color: rgba(255, 255, 255, 0.9); background: rgba(0, 0, 0, 0.75);
-      padding: 6px 20px; border-bottom: 2px solid var(--splash-red); opacity: 0;
+      padding: 8px 24px; border-bottom: 2px solid var(--splash-red); opacity: 0;
       animation: showHint 0.5s ease 1.7s forwards, blinkHint 1s infinite alternate 2.2s;
     }
     @keyframes showHint { to { opacity: 1; } }
     @keyframes blinkHint { from { opacity: 1; } to { opacity: 0.35; } }
 
     /* ================================================================
-       2. 主遊戲畫面 ＋ 鏡頭游移
+       2. 主遊戲畫面 ＋ 黑白熊黑底舞台
        ================================================================ */
     #game-screen {
       display: none; position: fixed; inset: 0;
@@ -112,9 +116,23 @@
       overflow: hidden;
     }
 
+    /* 黑白熊純黑背景層 */
+    #monokuma-stage {
+      display: none; position: fixed; inset: 0; background: #000; z-index: 22;
+      justify-content: center; align-items: center; padding-bottom: 160px;
+      opacity: 1; transition: opacity 1.1s ease;
+      pointer-events: none;
+    }
+    #monokuma-stage.active { display: flex; }
+    #monokuma-stage.fade-out { opacity: 0; }
+    #monokuma-emoji {
+      font-size: clamp(7rem, 24vw, 15rem);
+      filter: drop-shadow(0 10px 28px rgba(255,255,255,0.12));
+    }
+
     #dark-curtain {
       position: fixed; inset: 0; background: #000; z-index: 15;
-      opacity: 1; pointer-events: none; transition: opacity 2s ease-in-out;
+      opacity: 1; pointer-events: none; transition: opacity 1.6s ease-in-out;
     }
     #dark-curtain.lit { opacity: 0; }
 
@@ -123,22 +141,22 @@
       animation: cameraPan 10s ease-in-out infinite alternate;
     }
     @keyframes cameraPan {
-      0%   { transform: translate(-10px, 4px) scale(1.02) rotate(-0.4deg); }
-      50%  { transform: translate(10px, -5px) scale(1.03) rotate(0.4deg); }
-      100% { transform: translate(-6px, -2px) scale(1.015) rotate(-0.2deg); }
+      0%   { transform: translate(-8px, 3px) scale(1.015) rotate(-0.3deg); }
+      50%  { transform: translate(8px, -4px) scale(1.025) rotate(0.3deg); }
+      100% { transform: translate(-4px, -2px) scale(1.01) rotate(-0.15deg); }
     }
 
     /* 頂部列 */
     #top-bar {
-      position: fixed; top: 0; left: 0; width: 100%; height: 60px;
+      position: fixed; top: 0; left: 0; width: 100%; height: 56px;
       display: flex; align-items: center; z-index: 30;
       background: transparent; pointer-events: none;
     }
     #case-badge {
       background: linear-gradient(180deg, #1b1c22 0%, #060608 100%);
-      color: #fff; height: 100%; width: 24vw; min-width: 205px; max-width: 285px;
-      padding: 0 14px; display: flex; align-items: center; justify-content: center;
-      gap: 10px; font-family: "Press Start 2P", monospace; font-size: 1.25rem;
+      color: #fff; height: 100%; width: 22vw; min-width: 140px; max-width: 260px;
+      padding: 0 10px; display: flex; align-items: center; justify-content: center;
+      gap: 6px; font-family: "Press Start 2P", monospace; font-size: clamp(0.75rem, 1.4vw, 1.15rem);
       border-right: 4px solid #fff; border-bottom: 3px solid #fff; flex-shrink: 0;
       box-shadow: 4px 4px 14px rgba(0, 0, 0, 0.7);
     }
@@ -147,32 +165,41 @@
     #marquee-wrap { flex: 1; overflow: hidden; white-space: nowrap; display: flex; align-items: center; height: 100%; }
     #marquee-text {
       display: inline-block; font-family: "Silkscreen", "Press Start 2P", monospace;
-      font-weight: 700; font-size: 2.55rem; line-height: 1; letter-spacing: 6px;
-      color: transparent; -webkit-text-stroke: 2px var(--top-cyan-glow);
+      font-weight: 700; font-size: clamp(1.3rem, 3vw, 2.3rem); line-height: 1; letter-spacing: 5px;
+      color: transparent; -webkit-text-stroke: 1.8px var(--top-cyan-glow);
       text-shadow: 0 0 10px rgba(124, 224, 255, 0.95), 0 0 22px rgba(94, 167, 235, 0.75);
       animation: scrollMarquee 18s linear infinite;
     }
     @keyframes scrollMarquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 
-    /* 計槓框 */
+    /* 右上角：MENU 按鈕 ＋ 計槓框 */
+    #right-hud {
+      position: fixed; top: 64px; right: 14px; z-index: 35;
+      display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+    }
+    #menu-btn {
+      background: #11131a; color: #fff; border: 2px solid #fff;
+      padding: 6px 12px; font-family: "Press Start 2P", monospace; font-size: 0.7rem;
+      cursor: pointer; letter-spacing: 1px; box-shadow: 0 4px 10px rgba(0,0,0,0.6);
+    }
+    #menu-btn:hover { background: var(--bar-pink-line); }
+
     #tally-hud {
-      position: fixed; top: 72px; right: 22px;
       background: linear-gradient(180deg, #1b1d26 0%, #090a0e 100%);
-      border: 3px solid #fff; padding: 10px 18px;
-      display: flex; align-items: center; gap: 12px; z-index: 32;
+      border: 3px solid #fff; padding: 8px 12px;
+      display: flex; align-items: center; gap: 8px;
       box-shadow: 0 8px 18px rgba(0, 0, 0, 0.75);
     }
-    #tally-hud .label { font-size: 1.05rem; color: #ffd600; font-weight: 900; letter-spacing: 2px; writing-mode: vertical-rl; }
-    #zheng-svg { width: 62px; height: 62px; }
+    #tally-hud .label { font-size: 0.9rem; color: #ffd600; font-weight: 900; letter-spacing: 2px; writing-mode: vertical-rl; }
+    #zheng-svg { width: 48px; height: 48px; }
     .stroke { stroke: rgba(255, 255, 255, 0.22); stroke-width: 9; stroke-linecap: square; transition: stroke 0.3s; }
     .stroke.active { stroke: var(--bar-pink-line); filter: drop-shadow(0 0 6px var(--bar-pink-line)); }
 
-    /* ================= 左側人物框：全紅底 ＋ 純白色齒輪咬合轉（不發光、不漸層） ================= */
+    /* ================= 左側人物框：全紅底 ＋ 純白三齒輪咬合轉（止於人名格頂緣，不穿幫！） ================= */
     #portrait-box {
-      position: fixed; top: 58px; bottom: 144px; left: 0;
-      width: 24vw; min-width: 205px; max-width: 285px;
-      background: #c81d25; /* 全紅底，無漸層 */
-      border-right: 4px solid #fff;
+      position: fixed; top: 56px; bottom: calc(var(--dlg-h) + var(--name-h)); left: 0;
+      width: 22vw; min-width: 170px; max-width: 260px;
+      background: #c81d25; border-right: 4px solid #fff; border-bottom: 3px solid #fff;
       display: flex; justify-content: center; align-items: center;
       overflow: hidden; z-index: 18;
       box-shadow: 6px 0 18px rgba(0, 0, 0, 0.6);
@@ -182,73 +209,86 @@
     #portrait-box.show { transform: translateX(0); }
 
     .gear-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-    .gear { position: absolute; /* 移除發光 */ }
-    #gear-1 { width: 210px; height: 210px; top: 4%; left: -35px; animation: spinCW 22s linear infinite; }
-    #gear-2 { width: 150px; height: 150px; top: 32%; right: -36px; animation: spinCCW 15.5s linear infinite; }
-    #gear-3 { width: 115px; height: 115px; bottom: 12%; left: 16%; animation: spinCW 11.5s linear infinite; }
-
+    .gear { position: absolute; }
+    #gear-1 { width: 190px; height: 190px; top: 4%; left: -35px; animation: spinCW 22s linear infinite; }
+    #gear-2 { width: 140px; height: 140px; top: 32%; right: -34px; animation: spinCCW 15.5s linear infinite; }
+    #gear-3 { width: 105px; height: 105px; bottom: 8%; left: 14%; animation: spinCW 11.5s linear infinite; }
     @keyframes spinCW { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     @keyframes spinCCW { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
 
     #portrait-emoji {
-      position: relative; z-index: 2; font-size: clamp(5rem, 11vw, 9rem);
-      filter: drop-shadow(3px 6px 10px rgba(0, 0, 0, 0.45)); margin-bottom: 30px;
+      position: relative; z-index: 2; font-size: clamp(4.5rem, 10vw, 8.2rem);
+      filter: drop-shadow(3px 6px 10px rgba(0, 0, 0, 0.45));
     }
+    .sprite-img { max-width: 90%; max-height: 85%; object-fit: contain; }
 
     .sprite-hop { animation: hopBounce 0.36s cubic-bezier(0.22, 1.35, 0.36, 1); }
     @keyframes hopBounce {
-      0% { transform: translateX(18px) translateY(0) scale(0.96); }
-      45% { transform: translateX(-4px) translateY(-14px) scale(1.06); }
+      0% { transform: translateX(16px) translateY(0) scale(0.96); }
+      45% { transform: translateX(-4px) translateY(-12px) scale(1.06); }
       100% { transform: translateX(0) translateY(0) scale(1); }
     }
 
-    /* ================= 黑板與前景立繪 ================= */
+    /* ================= 黑板與前景立繪（討論時放大到滿版） ================= */
     #blackboard-area {
-      position: fixed; top: 84px; bottom: 204px; left: 40px; right: 40px;
+      position: fixed; top: 72px; bottom: calc(var(--dlg-h) + var(--name-h) + 12px); left: 28px; right: 28px;
       display: flex; justify-content: center; align-items: center;
-      transition: left 0.45s cubic-bezier(0.22, 1, 0.36, 1), right 0.45s ease;
+      transition: left 0.45s cubic-bezier(0.22, 1, 0.36, 1), right 0.45s ease, bottom 0.45s ease, transform 0.45s ease;
     }
     #blackboard-area.shifted {
-      left: calc(max(205px, min(24vw, 285px)) + 28px);
-      right: 130px;
+      left: calc(max(170px, min(22vw, 260px)) + 20px);
+      right: 120px;
+    }
+    #blackboard-area.debate-zoom {
+      left: 20px; right: 110px; bottom: 120px;
+      transform: scale(1.03);
     }
     #blackboard {
-      width: 100%; height: 100%; max-width: 880px; max-height: 440px;
+      width: 100%; height: 100%; max-width: 920px; max-height: 480px;
       background-color: var(--board-green);
       background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
-      background-size: 20px 20px; border: 12px solid var(--board-wood); border-radius: 4px;
+      background-size: 20px 20px; border: 10px solid var(--board-wood); border-radius: 4px;
       box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.55), 0 12px 30px rgba(0, 0, 0, 0.65);
-      padding: 24px 32px; display: flex; flex-direction: column; gap: 14px;
-      position: relative; z-index: 1;
+      padding: 18px 24px; display: flex; flex-direction: column; gap: 10px;
+      position: relative; z-index: 1; overflow-y: auto;
     }
-    .board-tag { align-self: flex-start; border: 2px solid rgba(255, 255, 255, 0.75); padding: 2px 12px; font-size: 0.95rem; color: #ffe082; letter-spacing: 2px; font-weight: 700; }
-    .board-problem { font-size: clamp(1.05rem, 2vw, 1.38rem); line-height: 1.65; color: rgba(255, 255, 255, 0.94); letter-spacing: 1px; }
-    .board-problem .blank { display: inline-block; min-width: 68px; border-bottom: 2px solid #fff; text-align: center; color: #ffd600; }
-    .board-step { font-size: clamp(1.05rem, 2.1vw, 1.4rem); color: #fff; padding-top: 8px; border-top: 1px dashed rgba(255,255,255,0.28); }
-    .board-step .wrong { color: var(--dr-yellow); font-weight: 900; text-decoration: underline wavy #ff4d6d; }
-    .board-hint { margin-top: auto; font-size: 0.92rem; color: rgba(255, 255, 255, 0.55); border-top: 1px dashed rgba(255, 255, 255, 0.2); padding-top: 8px; }
+    .board-tag { align-self: flex-start; border: 2px solid rgba(255, 255, 255, 0.75); padding: 2px 10px; font-size: 0.9rem; color: #ffe082; letter-spacing: 2px; font-weight: 700; }
+    .board-problem { font-size: clamp(0.95rem, 1.85vw, 1.28rem); line-height: 1.55; color: rgba(255, 255, 255, 0.95); }
+    .board-problem .blank { display: inline-block; min-width: 56px; border-bottom: 2px solid #fff; text-align: center; color: #ffd600; }
+    #board-work {
+      border-top: 1px dashed rgba(255,255,255,0.3); padding-top: 8px;
+      display: flex; flex-direction: column; gap: 6px;
+      font-size: clamp(0.95rem, 1.9vw, 1.32rem); line-height: 1.5;
+    }
+    .board-line.fixed { color: #a8ffbe; }
+    .board-line.wrong { color: var(--dr-yellow); font-weight: 900; }
+    .weak-badge {
+      display: inline-block; margin-left: 6px; padding: 1px 7px;
+      background: #e63946; color: #fff; font-size: 0.76rem; border-radius: 4px;
+      animation: blinkBadge 0.8s infinite alternate;
+    }
+    @keyframes blinkBadge { from { opacity: 1; } to { opacity: 0.45; } }
 
     #stage-character {
-      position: fixed; bottom: 180px; right: 6vw; z-index: 12;
-      font-size: clamp(8rem, 18vw, 14rem); filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.78));
-      pointer-events: none; opacity: 0; transform: translateX(120px);
-      transition: opacity 0.4s ease, transform 0.5s cubic-bezier(0.18, 1.15, 0.35, 1);
+      position: fixed; bottom: calc(var(--dlg-h) + var(--name-h) - 8px); right: 4vw; z-index: 12;
+      font-size: clamp(6rem, 15vw, 12.5rem); filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.78));
+      pointer-events: none; opacity: 0; transform: translateX(100px);
+      transition: opacity 0.4s ease, transform 0.45s cubic-bezier(0.18, 1.15, 0.35, 1), bottom 0.4s ease, font-size 0.4s ease;
     }
     #stage-character.show { opacity: 1; transform: translateX(0); }
+    #stage-character.debate-zoom { bottom: 100px; right: 2vw; font-size: clamp(8rem, 20vw, 15rem); }
 
-    /* ================= 「構造假設法！」大字特寫（參考圖2） ================= */
+    /* ================= 大字特寫：「構造假設法！」 ================= */
     #big-callout {
       display: none; position: fixed; inset: 0; z-index: 40;
       justify-content: center; align-items: center;
-      background: rgba(0, 0, 0, 0.38); pointer-events: none; overflow: hidden;
+      background: rgba(0, 0, 0, 0.4); pointer-events: none;
     }
     #big-callout.active { display: flex; }
     #big-callout .callout-text {
-      font-size: clamp(3.6rem, 11vw, 7.8rem); font-weight: 900; color: #fff;
-      letter-spacing: 6px; transform: rotate(-9deg);
-      text-shadow:
-        6px 6px 0 #000, -4px -4px 0 #000, 4px -4px 0 #000, -4px 4px 0 #000,
-        0 0 28px rgba(255, 183, 3, 0.85);
+      font-size: clamp(2.8rem, 10vw, 7.2rem); font-weight: 900; color: #fff;
+      letter-spacing: 5px; transform: rotate(-9deg);
+      text-shadow: 6px 6px 0 #000, -4px -4px 0 #000, 4px -4px 0 #000, -4px 4px 0 #000, 0 0 28px rgba(255, 183, 3, 0.85);
       animation: calloutSlam 0.35s cubic-bezier(0.15, 1.4, 0.35, 1) forwards;
     }
     @keyframes calloutSlam {
@@ -257,86 +297,198 @@
       100% { opacity: 1; transform: rotate(-9deg) scale(1); }
     }
 
-    /* ================= 3. 無休止議論 UI（第一槓，參考圖1與圖2） ================= */
-    #debate-overlay {
-      display: none; position: fixed; inset: 0; z-index: 28;
+    /* ================= 議論開場橫幅：「開始討論！」 ================= */
+    #debate-banner {
+      display: none; position: fixed; inset: 0; z-index: 65;
+      background: rgba(0,0,0,0.45); justify-content: center; align-items: center;
       pointer-events: none;
+    }
+    #debate-banner.active { display: flex; }
+    .debate-banner-inner {
+      width: 120%; padding: 20px 0; text-align: center;
+      background: linear-gradient(90deg, #7a0018 0%, #e61c3d 50%, #7a0018 100%);
+      border-top: 5px solid #fff; border-bottom: 5px solid #fff;
+      font-size: clamp(2.2rem, 7vw, 4.6rem); font-weight: 900; letter-spacing: 10px;
+      text-shadow: 4px 4px 0 #000; transform: rotate(-4deg);
+      animation: bannerSlide 0.3s ease-out;
+    }
+    @keyframes bannerSlide { from { transform: rotate(-4deg) scaleX(0); } to { transform: rotate(-4deg) scaleX(1); } }
+
+    /* ================= 3. 無休止議論 UI（左輪彈巢 ＋ 尖頭子彈言彈） ================= */
+    #debate-overlay {
+      display: none; position: fixed; inset: 0; z-index: 28; pointer-events: none;
     }
     #debate-overlay.active { display: block; pointer-events: auto; }
 
-    /* 飄過去的傾斜大字發言 */
     .floating-stmt {
-      position: absolute; font-size: clamp(1.6rem, 3.6vw, 2.8rem); font-weight: 900;
-      color: #fff; text-shadow: 4px 4px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000;
-      white-space: nowrap; cursor: pointer;
-      transition: transform 0.15s;
+      position: absolute; font-size: clamp(1.15rem, 2.9vw, 2.3rem); font-weight: 900;
+      color: #fff; text-shadow: 3px 3px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000;
+      cursor: pointer; transition: transform 0.15s; max-width: 82vw;
     }
-    .floating-stmt:hover { transform: scale(1.06) rotate(-4deg); }
+    .floating-stmt:hover { transform: scale(1.05) rotate(-2deg); }
     .floating-stmt.weakpoint {
       color: var(--dr-yellow);
-      text-shadow: 4px 4px 0 #000, -2px -2px 0 #000, 0 0 18px rgba(255, 183, 3, 0.9);
-      border-bottom: 5px solid var(--dr-yellow);
+      text-shadow: 3px 3px 0 #000, -2px -2px 0 #000, 0 0 18px rgba(255, 183, 3, 0.9);
+      border-bottom: 4px solid var(--dr-yellow);
     }
+    .floating-stmt.weakpoint::after { content: " 🎯"; font-size: 0.85em; }
 
-    #stmt-1 { top: 24%; left: 26%; transform: rotate(-5deg); animation: floatDrift1 6s ease-in-out infinite alternate; }
-    #stmt-2 { top: 42%; right: 16%; transform: rotate(6deg); animation: floatDrift2 5.5s ease-in-out infinite alternate; }
-    #stmt-3 { top: 56%; left: 30%; transform: rotate(-7deg); animation: floatDrift1 5s ease-in-out infinite alternate-reverse; }
+    #stmt-1 { top: 22%; left: 10%; transform: rotate(-4deg); animation: floatDrift1 6s ease-in-out infinite alternate; }
+    #stmt-2 { top: 41%; right: 8%; transform: rotate(4deg); animation: floatDrift2 5.5s ease-in-out infinite alternate; }
+    #stmt-3 { top: 58%; left: 12%; transform: rotate(-5deg); animation: floatDrift1 5s ease-in-out infinite alternate-reverse; }
+    #stmt-final { top: 40%; left: 50%; transform: translateX(-50%) rotate(-3deg); text-align: center; font-size: clamp(1.4rem, 3.8vw, 2.8rem); }
 
-    @keyframes floatDrift1 { from { translate: -14px 0; } to { translate: 18px -8px; } }
-    @keyframes floatDrift2 { from { translate: 14px 0; } to { translate: -18px 10px; } }
+    @keyframes floatDrift1 { from { translate: -10px 0; } to { translate: 12px -6px; } }
+    @keyframes floatDrift2 { from { translate: 10px 0; } to { translate: -12px 8px; } }
 
-    /* 左下角：粉紅左輪彈巢 ＋ 言彈膠囊（參考圖1、圖2） */
+    /* 左下角：左輪手槍彈巢 SVG ＋ 尖頭子彈言彈 */
     #bullet-panel {
-      position: fixed; bottom: 26px; left: 24px; z-index: 35;
-      display: flex; align-items: center; gap: 0;
+      position: fixed; bottom: 26px; left: 16px; z-index: 35;
+      display: flex; align-items: center; max-width: 94vw;
     }
-    #revolver-drum {
-      width: 96px; height: 96px; border-radius: 50%;
-      background: radial-gradient(circle, #380018 0%, #c90f56 75%, #ff2e88 100%);
-      border: 4px solid #fff;
-      box-shadow: 0 0 22px rgba(244, 43, 120, 0.85);
-      display: flex; justify-content: center; align-items: center;
-      font-size: 0.78rem; font-weight: 900; text-align: center;
-      cursor: pointer; flex-shrink: 0; z-index: 2;
-      animation: spinCW 16s linear infinite;
+    #revolver-btn {
+      width: 78px; height: 78px; flex-shrink: 0; cursor: pointer; z-index: 2;
+      transition: transform 0.35s cubic-bezier(0.22, 1.35, 0.36, 1);
+      filter: drop-shadow(0 0 12px rgba(244, 43, 120, 0.8));
     }
-    #bullet-capsule {
-      margin-left: -20px; padding: 12px 28px 12px 34px;
-      background: linear-gradient(90deg, #99083f 0%, #f42b78 75%, #ff85b3 100%);
+    #bullet-shell {
+      position: relative; margin-left: -14px;
+      padding: 12px 34px 12px 26px;
+      background: linear-gradient(180deg, #ff6fa8 0%, #e01868 48%, #8c0638 100%);
       border: 3px solid #fff;
-      border-radius: 0 40px 40px 0;
-      box-shadow: 0 0 18px rgba(244, 43, 120, 0.75);
-      font-size: 1.05rem; font-weight: 900; color: #fff;
-      cursor: pointer; min-width: 240px;
+      border-left: 8px solid #d4af37; /* 黃銅彈殼底緣 */
+      clip-path: polygon(0 0, 86% 0, 100% 50%, 86% 100%, 0 100%);
+      font-size: clamp(0.85rem, 1.8vw, 1.05rem); font-weight: 900; color: #fff;
+      cursor: pointer; min-width: 210px; max-width: 68vw;
+      text-shadow: 1px 1px 2px #000;
+      box-shadow: 0 0 16px rgba(244, 43, 120, 0.75);
       transition: transform 0.12s;
     }
-    #bullet-capsule:hover { transform: translateX(6px); }
+    #bullet-shell:hover { transform: translateX(6px); }
     #bullet-switch-hint {
-      position: fixed; bottom: 8px; left: 112px; font-size: 0.8rem;
-      color: rgba(255, 255, 255, 0.8); z-index: 35;
+      position: fixed; bottom: 6px; left: 96px; font-size: 0.75rem;
+      color: rgba(255, 255, 255, 0.85); z-index: 35; text-shadow: 1px 1px 2px #000;
     }
 
-    /* ================= 論破 Cut-in 特寫 ================= */
+    /* ================= 論破失敗：全黑屏＋漸層棋盤格＋紅色像素 GUILTY ================= */
+    #wrong-toast {
+      display: none; position: fixed; inset: 0; z-index: 95;
+      background-color: #050507;
+      justify-content: center; align-items: center; flex-direction: column; gap: 18px;
+      cursor: pointer; padding: 20px; text-align: center;
+    }
+    #wrong-toast::before {
+      content: ""; position: fixed; inset: 0;
+      background-image:
+        linear-gradient(45deg, rgba(255, 0, 40, 0.18) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(255, 0, 40, 0.18) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(255, 0, 40, 0.18) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(255, 0, 40, 0.18) 75%);
+      background-size: 54px 54px; background-position: 0 0, 0 27px, 27px -27px, -27px 0;
+      -webkit-mask-image: radial-gradient(circle at center, #000 10%, rgba(0,0,0,0.4) 55%, transparent 90%);
+      mask-image: radial-gradient(circle at center, #000 10%, rgba(0,0,0,0.4) 55%, transparent 90%);
+      pointer-events: none;
+    }
+    #wrong-toast.active { display: flex; }
+    .guilty-pixel {
+      position: relative; z-index: 2;
+      font-family: "Press Start 2P", monospace;
+      font-size: clamp(2.8rem, 11vw, 6.2rem);
+      color: #ff1a2d; letter-spacing: 6px;
+      text-shadow: 0 0 24px rgba(255, 26, 45, 0.9), 4px 4px 0 #52000a;
+      animation: guiltyPulse 0.6s infinite alternate;
+    }
+    @keyframes guiltyPulse { from { transform: scale(1); } to { transform: scale(1.04); } }
+    .guilty-msg {
+      position: relative; z-index: 2;
+      font-size: clamp(1.1rem, 3vw, 1.5rem); font-weight: 900;
+      color: #ff4d5a; letter-spacing: 2px;
+    }
+    .guilty-sub {
+      position: relative; z-index: 2;
+      font-size: 0.95rem; color: rgba(255,255,255,0.85); margin-top: 8px;
+    }
+
+    /* ================= 4. 滿版斜切「論破」Cut-in（支援自訂 ronpa.png） ================= */
     #ronpa-cutin {
       display: none; position: fixed; inset: 0; z-index: 90;
-      background: rgba(0, 0, 0, 0.85);
-      justify-content: center; align-items: center; flex-direction: column; gap: 16px;
+      background: rgba(0, 0, 0, 0.88); justify-content: center; align-items: center;
+      overflow: hidden;
     }
     #ronpa-cutin.active { display: flex; }
-    .ronpa-banner {
-      background: #e83d14; color: #fff; width: 120%;
-      padding: 26px 0; text-align: center;
-      font-size: clamp(2.8rem, 8vw, 5.5rem); font-weight: 900;
-      letter-spacing: 10px; transform: rotate(-6deg);
-      border-top: 6px solid #fff; border-bottom: 6px solid #ffd600;
-      text-shadow: 5px 5px 0 #000;
-      animation: ronpaZoom 0.35s cubic-bezier(0.15, 1.4, 0.35, 1) forwards;
+    #ronpa-custom-img {
+      display: none; width: 100vw; height: 100dvh; object-fit: cover;
+      animation: slashInImg 0.28s cubic-bezier(0.15, 1.35, 0.35, 1) forwards;
     }
-    @keyframes ronpaZoom {
-      0% { transform: rotate(-6deg) scale(2.2); opacity: 0; }
-      100% { transform: rotate(-6deg) scale(1); opacity: 1; }
+    @keyframes slashInImg {
+      0% { transform: scale(1.4) rotate(-4deg); opacity: 0; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
     }
-    .ronpa-sub { font-size: 1.3rem; color: #ffd600; font-weight: 900; letter-spacing: 3px; }
+    .ronpa-slash-strip {
+      position: relative; width: 135vw; height: 280px;
+      background: repeating-linear-gradient(0deg, #d62800 0px, #d62800 10px, #ff6a00 10px, #ff6a00 18px, #b81d00 18px, #b81d00 24px);
+      border-top: 8px solid #fff; border-bottom: 8px solid #fff;
+      box-shadow: 0 0 40px rgba(255, 106, 0, 0.9);
+      transform: rotate(-11deg);
+      display: flex; align-items: center; justify-content: center; gap: 20px;
+      animation: slashIn 0.3s cubic-bezier(0.15, 1.35, 0.35, 1) forwards;
+    }
+    @keyframes slashIn {
+      0% { transform: rotate(-11deg) translateX(-40vw) scaleY(0.2); opacity: 0; }
+      100% { transform: rotate(-11deg) translateX(0) scaleY(1); opacity: 1; }
+    }
+    .ronpa-big-word {
+      font-family: "Ma Shan Zheng", "KaiTi", serif;
+      font-size: clamp(5.5rem, 16vw, 11rem); color: #0b0b0b; line-height: 1;
+    }
+    .ronpa-hero-emoji { font-size: clamp(4.5rem, 11vw, 8rem); }
+    .ronpa-caption {
+      position: fixed; bottom: 42px; width: 100%; text-align: center;
+      font-size: clamp(1.5rem, 4.2vw, 2.6rem); font-weight: 900; color: #fff;
+      letter-spacing: 4px; text-shadow: 3px 3px 0 #000, -2px -2px 0 #000;
+    }
+
+    /* ================= 5. MENU / 規則說明彈窗 ================= */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; z-index: 85;
+      background: rgba(0, 0, 0, 0.78); justify-content: center; align-items: center;
+      padding: 16px;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal-card {
+      background: #141722; border: 3px solid #fff; width: 100%; max-width: 500px;
+      padding: 20px 24px; box-shadow: 0 12px 36px rgba(0,0,0,0.85);
+      max-height: 85dvh; overflow-y: auto;
+    }
+    .modal-title {
+      font-size: 1.35rem; font-weight: 900; color: #ffd600;
+      border-bottom: 2px solid var(--bar-pink-line); padding-bottom: 8px; margin-bottom: 12px;
+      letter-spacing: 2px;
+    }
+    .modal-card p, .modal-card li { font-size: 0.98rem; line-height: 1.65; color: #f0f0f0; margin-bottom: 6px; }
+    .modal-card ol { padding-left: 20px; margin-bottom: 14px; }
+    .modal-btn {
+      width: 100%; padding: 11px; background: var(--bar-pink-line); color: #fff;
+      border: 2px solid #fff; font-size: 1rem; font-weight: 900; cursor: pointer;
+      letter-spacing: 2px; margin-top: 8px;
+    }
+    .modal-btn.secondary { background: #262b3d; margin-top: 6px; font-size: 0.92rem; text-align: left; padding-left: 14px; }
+
+    /* ================= 6. 結局領取獎勵按鈕 ================= */
+    #reward-overlay {
+      display: none; position: fixed; inset: 0; z-index: 80;
+      background: rgba(0, 0, 0, 0.78); justify-content: center; align-items: center;
+      flex-direction: column; gap: 20px; padding: 20px; text-align: center;
+    }
+    #reward-overlay.active { display: flex; }
+    #reward-btn {
+      padding: 16px 38px; font-size: 1.5rem; font-weight: 900; letter-spacing: 4px;
+      background: linear-gradient(90deg, #ff5d38 0%, #f42b78 100%);
+      color: #fff; border: 4px solid #fff; border-radius: 50px; cursor: pointer;
+      box-shadow: 0 0 30px rgba(244, 43, 120, 0.9); text-decoration: none;
+      animation: pulseBtn 1s infinite alternate;
+    }
+    @keyframes pulseBtn { from { transform: scale(1); } to { transform: scale(1.06); } }
 
     /* ================= 底部對話框 ================= */
     #bottom-ui {
@@ -346,19 +498,19 @@
     #bottom-ui.hidden { display: none; }
 
     #name-bar {
-      width: min(460px, 65vw); height: 40px; padding: 0 24px;
+      width: min(460px, 72vw); height: var(--name-h); padding: 0 22px;
       background: linear-gradient(90deg, #e54338 0%, #df342c 35%, rgba(232, 44, 116, 0.72) 68%, rgba(232, 44, 116, 0) 100%);
       border-top: 2px solid rgba(255, 255, 255, 0.85);
       -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 62%, transparent 100%);
       mask-image: linear-gradient(90deg, #000 0%, #000 62%, transparent 100%);
       display: flex; align-items: center;
     }
-    #speaker-name { font-size: 1.25rem; font-weight: 700; letter-spacing: 5px; color: #fff; text-shadow: 1px 2px 3px rgba(0, 0, 0, 0.75); }
+    #speaker-name { font-size: clamp(1rem, 2.2vw, 1.25rem); font-weight: 700; letter-spacing: 4px; color: #fff; text-shadow: 1px 2px 3px rgba(0, 0, 0, 0.75); }
 
     #dialogue-box {
-      width: 100%; height: 144px; border-top: 4px solid var(--bar-pink-line);
-      background: linear-gradient(180deg, rgba(22, 24, 28, 0.92) 0%, rgba(8, 9, 12, 0.97) 100%);
-      padding: 24px 64px 20px 36px; position: relative; cursor: pointer; overflow: hidden;
+      width: 100%; height: var(--dlg-h); border-top: 4px solid var(--bar-pink-line);
+      background: linear-gradient(180deg, rgba(22, 24, 28, 0.94) 0%, rgba(8, 9, 12, 0.98) 100%);
+      padding: 18px 50px 16px 24px; position: relative; cursor: pointer; overflow-y: auto;
     }
     #dialogue-box::before {
       content: ""; position: absolute; inset: 0;
@@ -372,16 +524,33 @@
       mask-image: linear-gradient(90deg, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.35) 35%, rgba(0,0,0,0) 75%);
       pointer-events: none;
     }
-    #dialogue-text { position: relative; z-index: 2; font-size: 1.4rem; line-height: 1.65; letter-spacing: 1px; color: #f5f5f5; text-shadow: 1px 1px 3px #000; }
+    #dialogue-text { position: relative; z-index: 2; font-size: clamp(1.02rem, 2.2vw, 1.35rem); line-height: 1.58; letter-spacing: 1px; color: #f5f5f5; text-shadow: 1px 1px 3px #000; }
 
     #next-cursor {
-      position: absolute; right: 26px; bottom: 20px; width: 18px; height: 26px;
+      position: absolute; right: 20px; bottom: 16px; width: 16px; height: 22px;
       background: linear-gradient(180deg, #ff5d38 0%, var(--cursor-orange) 100%);
-      border-radius: 9px; border: 2px solid #fff; box-shadow: 0 0 8px rgba(232, 61, 20, 0.85);
+      border-radius: 8px; border: 2px solid #fff; box-shadow: 0 0 8px rgba(232, 61, 20, 0.85);
       animation: pulseCursor 0.8s infinite alternate; display: none; z-index: 3;
     }
-    #next-cursor::after { content: ""; position: absolute; top: 4px; left: 50%; transform: translateX(-50%); width: 2px; height: 7px; background: #fff; }
     @keyframes pulseCursor { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-4px); opacity: 0.65; } }
+
+    /* ================= 手機版直式相容性優化 ================= */
+    @media (max-width: 768px) {
+      :root { --dlg-h: 132px; --name-h: 36px; }
+      #portrait-box { width: 32vw; min-width: 112px; }
+      #blackboard-area { left: 12px; right: 12px; }
+      #blackboard-area.shifted { left: calc(max(112px, 32vw) + 10px); right: 12px; }
+      #blackboard-area.debate-zoom { left: 8px; right: 8px; bottom: 125px; transform: none; }
+      #blackboard { padding: 12px 14px; border-width: 6px; }
+      #right-hud { top: 62px; right: 8px; }
+      #tally-hud { padding: 6px 8px; }
+      #zheng-svg { width: 38px; height: 38px; }
+      #bullet-panel { bottom: 24px; left: 10px; }
+      #revolver-btn { width: 64px; height: 64px; }
+      #bullet-shell { min-width: 170px; padding: 10px 26px 10px 20px; }
+      #bullet-switch-hint { left: 16px; bottom: 4px; font-size: 0.7rem; }
+      #stage-character.debate-zoom { bottom: 110px; right: 0; font-size: 5.5rem; }
+    }
   </style>
 </head>
 <body>
@@ -399,20 +568,12 @@
         <ellipse cx="65" cy="70" rx="58" ry="44" transform="rotate(-18 65 70)" />
         <ellipse cx="130" cy="115" rx="22" ry="12" transform="rotate(25 130 115)" />
         <circle cx="178" cy="48" r="14" /><circle cx="215" cy="72" r="8" /><circle cx="242" cy="40" r="5" />
-        <circle cx="268" cy="95" r="4" /><circle cx="192" cy="118" r="6" /><circle cx="118" cy="175" r="10" />
-        <circle cx="38" cy="185" r="18" /><circle cx="72" cy="222" r="7" /><circle cx="20" cy="255" r="9" />
         <ellipse cx="105" cy="605" rx="66" ry="48" transform="rotate(14 105 605)" />
-        <ellipse cx="190" cy="555" rx="24" ry="10" transform="rotate(-30 190 555)" />
         <circle cx="242" cy="602" r="15" /><circle cx="282" cy="635" r="10" /><circle cx="318" cy="655" r="6" />
-        <circle cx="52" cy="495" r="12" /><circle cx="42" cy="662" r="20" /><circle cx="185" cy="665" r="9" />
         <ellipse cx="1125" cy="68" rx="62" ry="46" transform="rotate(15 1125 68)" />
-        <ellipse cx="1045" cy="120" rx="24" ry="11" transform="rotate(-24 1045 120)" />
-        <circle cx="992" cy="55" r="15" /><circle cx="945" cy="78" r="8" /><circle cx="912" cy="42" r="5" />
-        <circle cx="1015" cy="168" r="11" /><circle cx="1168" cy="198" r="17" /><circle cx="1138" cy="248" r="7" />
+        <circle cx="992" cy="55" r="15" /><circle cx="945" cy="78" r="8" /><circle cx="1015" cy="168" r="11" />
         <ellipse cx="1095" cy="610" rx="68" ry="50" transform="rotate(-16 1095 610)" />
-        <ellipse cx="1008" cy="555" rx="26" ry="12" transform="rotate(26 1008 555)" />
-        <circle cx="948" cy="598" r="15" /><circle cx="905" cy="632" r="9" /><circle cx="865" cy="658" r="6" />
-        <circle cx="1148" cy="488" r="14" /><circle cx="1178" cy="668" r="18" />
+        <circle cx="948" cy="598" r="15" /><circle cx="905" cy="632" r="9" /><circle cx="1148" cy="488" r="14" />
       </g>
     </svg>
     <div class="intro-title-wrap" id="intro-shake-wrap">
@@ -426,8 +587,13 @@
     <div id="intro-hint">點擊螢幕開始</div>
   </div>
 
-  <!-- 2. 主畫面 -->
+  <!-- 2. 主遊戲畫面 -->
   <div id="game-screen">
+    <!-- 黑白熊開場規則說明黑底舞台 -->
+    <div id="monokuma-stage">
+      <div id="monokuma-emoji">🐼</div>
+    </div>
+
     <div id="dark-curtain"></div>
 
     <div id="top-bar">
@@ -437,25 +603,27 @@
       </div>
     </div>
 
-    <div id="tally-hud">
-      <div class="label">計槓</div>
-      <svg id="zheng-svg" viewBox="0 0 100 100">
-        <line id="s1" class="stroke" x1="15" y1="20" x2="85" y2="20" />
-        <line id="s2" class="stroke" x1="50" y1="20" x2="50" y2="85" />
-        <line id="s3" class="stroke" x1="50" y1="50" x2="80" y2="50" />
-        <line id="s4" class="stroke" x1="25" y1="45" x2="25" y2="85" />
-        <line id="s5" class="stroke" x1="10" y1="85" x2="90" y2="85" />
-      </svg>
+    <div id="right-hud">
+      <button id="menu-btn" onclick="openMenu()">MENU</button>
+      <div id="tally-hud">
+        <div class="label">計槓</div>
+        <svg id="zheng-svg" viewBox="0 0 100 100">
+          <line id="s1" class="stroke" x1="15" y1="20" x2="85" y2="20" />
+          <line id="s2" class="stroke" x1="50" y1="20" x2="50" y2="85" />
+          <line id="s3" class="stroke" x1="50" y1="50" x2="80" y2="50" />
+          <line id="s4" class="stroke" x1="25" y1="45" x2="25" y2="85" />
+          <line id="s5" class="stroke" x1="10" y1="85" x2="90" y2="85" />
+        </svg>
+      </div>
     </div>
 
-    <!-- 左側人物框：全紅底＋純白齒輪咬合轉 -->
+    <!-- 左側人物框：全紅底＋純白齒輪（不伸入人名格） -->
     <div id="portrait-box">
       <div class="gear-layer">
         <svg id="gear-1" class="gear" viewBox="0 0 200 200">
           <g fill="none" stroke="#ffffff" stroke-width="6.5" stroke-linejoin="round">
             <path d="M90,10 L110,10 L115,28 A72,72 0 0,1 135,36 L151,25 L165,39 L154,55 A72,72 0 0,1 162,75 L180,80 L180,100 L162,105 A72,72 0 0,1 154,125 L165,141 L151,155 L135,144 A72,72 0 0,1 115,152 L110,170 L90,170 L85,152 A72,72 0 0,1 65,144 L49,155 L35,141 L46,125 A72,72 0 0,1 38,105 L20,100 L20,80 L38,75 A72,72 0 0,1 46,55 L35,39 L49,25 L65,36 A72,72 0 0,1 85,28 Z" />
             <circle cx="100" cy="90" r="44" stroke-width="5.5" />
-            <circle cx="100" cy="90" r="22" stroke-width="4" stroke-dasharray="14 8" />
           </g>
         </svg>
         <svg id="gear-2" class="gear" viewBox="0 0 200 200">
@@ -474,7 +642,6 @@
       <div id="portrait-emoji">😎</div>
     </div>
 
-    <!-- 鏡頭游移舞台 -->
     <div id="camera-stage">
       <div id="blackboard-area">
         <div id="blackboard">
@@ -482,47 +649,97 @@
           <div class="board-problem">
             2. 已知 f(x) 為一個<span style="color:#ffd600;">三次多項式</span>，<br>
             &nbsp;&nbsp;&nbsp;&nbsp;f(1) = f(2) = 0，f(-1) = -6，f(3) = 14，<br>
-            &nbsp;&nbsp;&nbsp;&nbsp;則 f(-2) = <span class="blank">？</span>。
+            &nbsp;&nbsp;&nbsp;&nbsp;則 f(-2) = <span class="blank" id="ans-blank">？</span>。
           </div>
-          <div class="board-step" id="board-step" style="display:none;">
-            小青原的假設：<br>
-            f(x) = <span class="wrong">(x+1)(x-2)(ax+b)</span>
-          </div>
-          <div class="board-hint" id="board-hint">（小青原的解題過程將會寫在這塊黑板上）</div>
+          <div id="board-work"></div>
         </div>
       </div>
       <div id="stage-character">😎</div>
     </div>
 
-    <!-- 「構造假設法！」大字特寫 -->
-    <div id="big-callout">
-      <div class="callout-text">構造假設法！</div>
-    </div>
+    <div id="big-callout"><div class="callout-text">構造假設法！</div></div>
+    <div id="debate-banner"><div class="debate-banner-inner">開始討論！</div></div>
 
-    <!-- 3. 第一槓：無休止議論 UI -->
+    <!-- 3. 無休止議論 UI -->
     <div id="debate-overlay">
-      <div id="stmt-1" class="floating-stmt" onclick="shootStatement(false)">哦我們講義還有標出來欸</div>
-      <div id="stmt-2" class="floating-stmt weakpoint" onclick="shootStatement(true)">先假設 f(x) = (x+1)(x-2)(ax+b)</div>
-      <div id="stmt-3" class="floating-stmt" onclick="shootStatement(false)">硬爆會是一場災難！</div>
-
+      <div id="debate-stmts"></div>
       <div id="bullet-panel">
-        <div id="revolver-drum" onclick="nextBullet()">點擊<br>換彈</div>
-        <div id="bullet-capsule" onclick="nextBullet()">f(1)=f(2)=0 與三次多項式</div>
+        <!-- 左輪手槍彈巢 SVG -->
+        <svg id="revolver-btn" viewBox="0 0 100 100" onclick="nextBullet()">
+          <circle cx="50" cy="50" r="46" fill="#2b2d38" stroke="#f42b78" stroke-width="4" />
+          <circle cx="50" cy="50" r="39" fill="none" stroke="#8c92a4" stroke-width="2" />
+          <circle cx="50" cy="22" r="11" fill="#0d0e12" stroke="#d4af37" stroke-width="2" />
+          <circle cx="74" cy="36" r="11" fill="#0d0e12" stroke="#d4af37" stroke-width="2" />
+          <circle cx="74" cy="64" r="11" fill="#0d0e12" stroke="#d4af37" stroke-width="2" />
+          <circle cx="50" cy="78" r="11" fill="#0d0e12" stroke="#d4af37" stroke-width="2" />
+          <circle cx="26" cy="64" r="11" fill="#0d0e12" stroke="#d4af37" stroke-width="2" />
+          <circle cx="26" cy="36" r="11" fill="#0d0e12" stroke="#d4af37" stroke-width="2" />
+          <circle cx="50" cy="50" r="9" fill="#d4af37" />
+        </svg>
+        <!-- 子彈造型言彈 -->
+        <div id="bullet-shell" onclick="nextBullet()"></div>
       </div>
-      <div id="bullet-switch-hint">（點左下切換言彈 → 再點擊黃色破綻發言論破！）</div>
+      <div id="bullet-switch-hint">（點左輪彈巢切換言彈 → 再點擊黃色破綻發言論破！）</div>
     </div>
 
-    <!-- 論破 Cut-in -->
+    <!-- 論破失敗：全黑屏＋漸層棋盤格＋紅色像素 GUILTY -->
+    <div id="wrong-toast" onclick="closeWrongToast()">
+      <div class="guilty-pixel">GUILTY</div>
+      <div class="guilty-msg">發現玩家論破失敗，即將進行處刑</div>
+      <div class="guilty-sub">（點擊任意處回到議論，重新切換言彈）</div>
+    </div>
+
+    <!-- 4. 滿版論破 Cut-in -->
     <div id="ronpa-cutin">
-      <div class="ronpa-banner">那就是不對的！</div>
-      <div class="ronpa-sub">論破！小青原 計第 1 槓！</div>
+      <img id="ronpa-custom-img" alt="論破">
+      <div class="ronpa-slash-strip" id="ronpa-css-fallback">
+        <div class="ronpa-big-word">論破</div>
+        <div class="ronpa-hero-emoji">👉😎</div>
+      </div>
+      <div class="ronpa-caption" id="ronpa-caption-text">由我斬斷那句話！</div>
+    </div>
+
+    <!-- 5. 規則說明彈窗 -->
+    <div id="tutorial-modal" class="modal-overlay">
+      <div class="modal-card">
+        <div class="modal-title">🐻 學級裁判・規則說明</div>
+        <ol>
+          <li><strong>看準破綻：</strong>議論開始後，畫面上會出現<strong>黃橘色發言</strong>（🎯）。</li>
+          <li><strong>切換言彈：</strong>點擊左下角<strong>左輪彈巢或子彈言彈</strong>，選到正確證據。</li>
+          <li><strong>點擊論破：</strong>對準黃橘色破綻句點下去！集滿 5 槓就能處刑小青原！</li>
+        </ol>
+        <button class="modal-btn" onclick="closeTutorial()">了解！繼續裁判</button>
+      </div>
+    </div>
+
+    <!-- 6. MENU 功能表（存檔點／章節跳轉） -->
+    <div id="menu-modal" class="modal-overlay">
+      <div class="modal-card">
+        <div class="modal-title">☰ 裁判功能表（存檔點）</div>
+        <p id="save-status" style="color:#a8ffbe; font-size:0.9rem;">目前進度：黑白熊規則說明</p>
+        <button class="modal-btn secondary" onclick="jumpToStage('monokuma')">▶ 開場：黑白熊規則說明</button>
+        <button class="modal-btn secondary" onclick="jumpToStage('intro')">▶ 前言：段複第 9 頁</button>
+        <button class="modal-btn secondary" onclick="jumpToStage('s1')">▶ 第 1 槓：假設 f(x) 的陷阱</button>
+        <button class="modal-btn secondary" onclick="jumpToStage('s2')">▶ 第 2 槓：代入 f(-1) = -6</button>
+        <button class="modal-btn secondary" onclick="jumpToStage('s3')">▶ 第 3 槓：代入 f(3) = 14</button>
+        <button class="modal-btn secondary" onclick="jumpToStage('s4')">▶ 第 4 槓：解聯立求 a 與 b</button>
+        <button class="modal-btn secondary" onclick="jumpToStage('s5')">▶ 第 5 槓：算出 f(-2) 答案</button>
+        <button class="modal-btn secondary" onclick="jumpToStage('final')">▶ 最終反轉：賴皮大魔王！</button>
+        <button class="modal-btn secondary" onclick="openTutorialFromMenu()">📖 查看玩法說明</button>
+        <button class="modal-btn" onclick="closeMenu()">繼續遊戲</button>
+      </div>
+    </div>
+
+    <!-- 7. 結局：領取獎勵按鈕 -->
+    <div id="reward-overlay">
+      <div style="font-size:clamp(1.6rem, 5vw, 2.2rem); font-weight:900; color:#ffd600; text-shadow:2px 2px 0 #000;">🎉 恭喜成功處刑小青原！</div>
+      <a id="reward-btn" href="#" target="_blank" rel="noopener">🎁 領取獎勵</a>
+      <button class="modal-btn secondary" style="width:auto; padding:10px 26px; text-align:center;" onclick="restartAll()">再玩一次</button>
     </div>
 
     <!-- 底部對話框 -->
     <div id="bottom-ui">
-      <div id="name-bar">
-        <span id="speaker-name">旁白</span>
-      </div>
+      <div id="name-bar"><span id="speaker-name">旁白</span></div>
       <div id="dialogue-box" onclick="handleDialogueClick()">
         <div id="dialogue-text"></div>
         <div id="next-cursor"></div>
@@ -531,174 +748,472 @@
   </div>
 
   <script>
-    const EMOTION = { normal: "😎", ask: "🤔", panic: "😱", cheat: "😂" };
+    // ================================================================
+    // ⚙️ 【自訂設定區】
+    // ================================================================
+    const REWARD_VIDEO_URL = "https://www.youtube.com/watch?v=dQw4w9WgXcQ"; // ← 換成你的獎勵影片連結
+    const RONPA_IMAGE_URL  = ""; // ← 若要把論破換成滿版圖片，填入 "ronpa.png" 即可
 
-    // 言彈列表
-    const bullets = [
-      { id: "factor", name: "f(1)=f(2)=0 與三次多項式" },
-      { id: "calc",   name: "f(-1) = -6 的條件" },
-      { id: "note",   name: "暖男講義的標註" }
-    ];
-    let currentBulletIdx = 0;
-    let tallyCount = 0;
+    const EMOTION = {
+      normal: "😎", ask: "🤔", panic: "😱", cheat: "😂", santa: "🧑‍🎄",
+      mono1: "🐼", mono2: "🐻", mono3: "💢"
+    };
 
-    // 開場 ＋ 第一槓前劇情
-    const part1Script = [
-      { speaker: "旁白", emotion: "normal", text: "（教室裡，小青原正在講解段考複習教材）", lightUp: false, showPortrait: false, showChar: false },
-      { speaker: "旁白", emotion: "normal", text: "（只要小青原出錯了，就請用言彈論破小青原）", lightUp: false, showPortrait: false, showChar: false },
-      { speaker: "旁白", emotion: "normal", text: "（記滿五次就可以把小青原處刑）", lightUp: true, showPortrait: false, showChar: false },
-      { speaker: "小青原", emotion: "normal", text: "哦麻煩翻到段複第9頁。", lightUp: true, showPortrait: true, showChar: true },
-      { speaker: "小青原", emotion: "ask", text: "這個題目哦，已經講過很多次了，看到他給你四個函數假設就要想到什麼？", lightUp: true, showPortrait: true, showChar: true },
-      { speaker: "小青原", emotion: "normal", text: "構造假設法！有沒有，你看我們講義都有把解題關鍵標出來欸，真是個暖男欸，sweet", lightUp: true, showPortrait: true, showChar: true, bigCallout: true },
-      { speaker: "小青原", emotion: "normal", text: "好，那我們直接寫在黑板上！如果硬設 ax³+bx²+cx+d 那會是一場災難，That's a disaster, catastrophe.", lightUp: true, showPortrait: true, showChar: true },
-      { speaker: "小青原", emotion: "normal", text: "所以我們直接假設 f(x) = (x+1)(x-2)(ax+b)，這樣超簡單吧！", lightUp: true, showPortrait: true, showChar: true, showBoardStep: true, startDebateAfter: true }
-    ];
+    const AUDIO_PATHS = { bgmTrial: "", seBullet: "", seRonpa: "", seWrong: "" };
+    function playSE(key) {
+      if (AUDIO_PATHS[key]) new Audio(AUDIO_PATHS[key]).play().catch(() => {});
+    }
 
-    // 論破後的劇情
-    const afterRonpaScript = [
-      { speaker: "小青原", emotion: "panic", text: "都洗ㄉㄟˊ？ㄇㄛˊ耶？等等等一下，我看錯正負號了！", lightUp: true, showPortrait: true, showChar: true },
-      { speaker: "小青原", emotion: "panic", text: "f(1)=0 應該是 (x-1) 才對啦……好啦好啦，算你們厲害，計第一槓！", lightUp: true, showPortrait: true, showChar: true }
-    ];
+    const EAT_ITEMS = ["板擦", "粉筆", "課本"];
+    const randomEatItem = () => EAT_ITEMS[Math.floor(Math.random() * EAT_ITEMS.length)];
 
-    let activeScript = part1Script;
-    let currentIndex = 0;
-    let charIndex = 0;
-    let typingTimer = null;
-    let isTyping = false;
+    // ================================================================
+    // 📜 【完整劇本與關卡】
+    // ================================================================
+    const STAGES = {
+      monokuma: {
+        label: "開場：黑白熊規則說明",
+        tally: 0,
+        boardLines: [],
+        isMonokuma: true,
+        lines: [
+          { speaker: "黑白熊", emotion: "mono1", text: "乒乓乒乓～♪歡迎來到充滿絕望的青原數學！我是大家最可愛、最受歡迎的校長——「黑白熊」！" },
+          { speaker: "黑白熊", emotion: "mono1", text: "各位同學早安呀！今天也是充滿希望……才怪，是充滿絕望又美好的一天呢！唔噗噗噗噗～！" },
+          { speaker: "黑白熊", emotion: "mono2", text: "怎麼樣？突然被叫來這裡是不是嚇了一大跳呀！等著你們的將會是充滿絕望的「學級裁判特別篇—數學裁判」！！！" },
+          { speaker: "黑白熊", emotion: "mono1", text: "你們將會在這裡體驗絕望的數學課～本熊可是很期待你們露出絕望的表情呢（笑）" },
+          { speaker: "黑白熊", emotion: "mono1", text: "好啦好啦，看你一副呆愣的樣子，就讓本熊大發慈悲的告訴你遊戲規則吧！" },
+          { speaker: "黑白熊", emotion: "mono2", text: "在這個數學裁判裡，小青原將會在一個最基本的題目內出現「5個」致命的錯誤！對於超高校級的數學還真是絕望呢～唔噗噗噗噗！" },
+          { speaker: "黑白熊", emotion: "mono1", text: "每看到一個算式裡致命的錯誤，就請用正確「言彈」論破小青原喔～♪" },
+          { speaker: "黑白熊", emotion: "mono3", text: "若是用到了錯誤的「言彈」……就換各位「超高校級的偵探」被處刑了！唔噗噗噗噗！真是令人感到絕望啊！" },
+          { speaker: "黑白熊", emotion: "mono2", text: "成功累積論破小青原「5次」就可以將小青原「處刑」！！！呀哈哈哈哈！太讓人期待了！" },
+          { speaker: "黑白熊", emotion: "mono1", text: "準備好了嗎！那麼，「數學裁判，開庭！」", fadeOutMono: true }
+        ],
+        next: "intro"
+      },
+      intro: {
+        label: "前言：段複第 9 頁",
+        tally: 0,
+        boardLines: [],
+        lines: [
+          { speaker: "小青原", emotion: "normal", text: "哦，麻煩翻到段複第 9 頁，看到上面的例題哦。", lightUp: true, showPortrait: true, showChar: true },
+          { speaker: "小青原", emotion: "ask", text: "這個題目哦，已經講過很多次了，看到他給你四個函數假設就要想到什麼？", lightUp: true, showPortrait: true, showChar: true },
+          { speaker: "小青原", emotion: "normal", text: "構造假設法！你看我們講義都有把解題關鍵標出來欸，有沒有，真是個暖男欸，sweet。", lightUp: true, showPortrait: true, showChar: true, bigCallout: true }
+        ],
+        next: "s1"
+      },
+      s1: {
+        label: "第 1 槓：假設 f(x) 的陷阱",
+        tally: 0, boardLines: [],
+        lines: [
+          { speaker: "小青原", emotion: "normal", text: "所以哦，這題我們要用什麼假設法？來那個誰，育蓁回答一下。", lightUp: true, showPortrait: true, showChar: true },
+          { speaker: "張育蓁", emotion: "normal", text: "ax³ + bx² + cx + d", lightUp: true, showPortrait: false, showChar: true },
+          { speaker: "小青原", emotion: "ask", text: "你確定你要假設 ax³ + bx² + cx + d 嗎？你覺得這樣做好嗎？這樣做會是一場災難，That's a disaster 🤌, catastrophe 🤌.", lightUp: true, showPortrait: true, showChar: true },
+          { speaker: "小青原", emotion: "normal", text: "所以我們直接用構造假設法，f(x) = (x+1)(x-2)(ax+b)。", lightUp: true, showPortrait: true, showChar: true, addBoardWrong: "f(x) = (x+1)(x-2)(ax+b)" }
+        ],
+        debate: {
+          stmts: [
+            { text: "哦我們講義還有標出來欸，真是個暖男。", weak: false },
+            { text: "先假設 f(x) = (x+1)(x-2)(ax+b)", weak: true },
+            { text: "硬爆會是一場災難！", weak: false }
+          ],
+          bullets: [
+            { id: "b1", name: "f(x) = (x-1)(x-2)(ax+b) 才對！" },
+            { id: "b2", name: "f(-1) = -6 的條件" },
+            { id: "b3", name: "暖男講義的標註" }
+          ],
+          answer: "b1"
+        },
+        afterLines: [
+          { speaker: "小青原", emotion: "panic", text: "我看錯正負號了！", lightUp: true, showPortrait: true, showChar: true },
+          { speaker: "小青原", emotion: "panic", text: "f(1) = 0 應該是 (x-1) 才對啦……好啦好啦，算你們厲害，一槓就一槓。", lightUp: true, showPortrait: true, showChar: true }
+        ],
+        fixedBoard: "f(x) = (x-1)(x-2)(ax+b)", next: "s2"
+      },
+      s2: {
+        label: "第 2 槓：代入 f(-1) = -6",
+        tally: 1, boardLines: ["f(x) = (x-1)(x-2)(ax+b)"],
+        lines: [
+          { speaker: "小青原", emotion: "normal", text: "好，那接下來代入下一個條件。", lightUp: true, showPortrait: true, showChar: true },
+          { speaker: "小青原", emotion: "normal", text: "以前我讀建中的時候，台南市建興國中，這個是最基本的，每個同學都會算欸。", lightUp: true, showPortrait: true, showChar: true },
+          { speaker: "小青原", emotion: "ask", text: "(-1-1)(-1-2)(-a+b) = (-2)(-3)(-a+b) = -6(-a+b) = -6，完全正確！", lightUp: true, showPortrait: true, showChar: true, addBoardWrong: "f(-1) = (-2)(-3)(-a+b) = -6(-a+b)" }
+        ],
+        debate: {
+          stmts: [
+            { text: "以前我讀建中的時候每個都會算欸！", weak: false },
+            { text: "(-2)(-3) 等於 -6 嘛！", weak: true },
+            { text: "這一步根本連草履蟲都會算。", weak: false }
+          ],
+          bullets: [
+            { id: "b1", name: "台南市建興國中" },
+            { id: "b2", name: "負負得正" },
+            { id: "b3", name: "x = -1 代入" }
+          ],
+          answer: "b2"
+        },
+        afterLines: [
+          { speaker: "小青原", emotion: "panic", text: "No, that's wrong!（台式英文）", lightUp: true, showPortrait: true, showChar: true },
+          { speaker: "小青原", emotion: "panic", text: "我是在測試有沒有在聽啦……好啦，負負得正，+6(-a+b) = -6a+6b = -6，第二槓！", lightUp: true, showPortrait: true, showChar: true }
+        ],
+        fixedBoard: "-6a + 6b = -6", next: "s3"
+      },
+      s3: {
+        label: "第 3 槓：代入 f(3) = 14",
+        tally: 2, boardLines: ["f(x) = (x-1)(x-2)(ax+b)", "-6a + 6b = -6"],
+        lines: [
+          { speaker: "小青原", emotion: "normal", text: `哦，現在在場的還有人不會代入，我現在立刻退出補教界，吃${randomEatItem()}自殺！`, lightUp: true, showPortrait: true, showChar: true },
+          { speaker: "小青原", emotion: "normal", text: "乘開就是 6a + b = 14，超簡單吧！", lightUp: true, showPortrait: true, showChar: true, addBoardWrong: "f(3) = (2)(1)(3a+b) = 6a + b = 14" }
+        ],
+        debate: {
+          stmts: [
+            { text: "不會算我現在就吃板擦自殺。", weak: false },
+            { text: "乘開就是 6a + b = 14", weak: true },
+            { text: "這兩式等一下就能解聯立了。", weak: false }
+          ],
+          bullets: [
+            { id: "b1", name: "分配律要全部乘開，b 項漏掉了！" },
+            { id: "b2", name: "常數項是 14" },
+            { id: "b3", name: "退坑補教界" }
+          ],
+          answer: "b1"
+        },
+        afterLines: [
+          { speaker: "小青原", emotion: "panic", text: "欸不是、我只是手滑漏寫一個 2 而已！這樣也要計喔？！", lightUp: true, showPortrait: true, showChar: true }
+        ],
+        fixedBoard: "6a + 2b = 14", next: "s4"
+      },
+      s4: {
+        label: "第 4 槓：解聯立求 a 與 b",
+        tally: 3, boardLines: ["f(x) = (x-1)(x-2)(ax+b)", "-6a + 6b = -6", "6a + 2b = 14"],
+        lines: [
+          { speaker: "小青原", emotion: "ask", text: "哼，算你們眼尖。兩式相加消掉 a，得到 8b = 8，所以 b = 1。", lightUp: true, showPortrait: true, showChar: true },
+          { speaker: "小青原", emotion: "normal", text: "把 b = 1 代回去第二式，得出 a = 1，搞定！", lightUp: true, showPortrait: true, showChar: true, addBoardWrong: "8b = 8 → b = 1，代回得 a = 1" }
+        ],
+        debate: {
+          stmts: [
+            { text: "兩式相加就能把 a 消掉。", weak: false },
+            { text: "b = 1 代回去，a = 1", weak: true },
+            { text: "8b = 8，所以 b = 1。", weak: false }
+          ],
+          bullets: [
+            { id: "b1", name: "兩式相減" },
+            { id: "b2", name: "6a + 2 = 14" },
+            { id: "b3", name: "8b = 8" }
+          ],
+          answer: "b2"
+        },
+        afterLines: [
+          { speaker: "小青原", emotion: "panic", text: "等一下！！6a = 12 所以 a = 2 啦！哦重大失誤重大失誤，欸，四槓了？！", lightUp: true, showPortrait: true, showChar: true },
+          { speaker: "小青原", emotion: "panic", text: "九局下半，遊戲開始。", lightUp: true, showPortrait: true, showChar: true }
+        ],
+        fixedBoard: "a = 2，b = 1", next: "s5"
+      },
+      s5: {
+        label: "第 5 槓：算出 f(-2) 答案",
+        tally: 4, boardLines: ["f(x) = (x-1)(x-2)(ax+b)", "a = 2，b = 1 → f(x) = (x-1)(x-2)(2x+1)"],
+        lines: [
+          { speaker: "小青原", emotion: "ask", text: "你們知道把 a、b 求出來要幹嘛嗎？What does this mean?（台式英文）", lightUp: true, showPortrait: true, showChar: true },
+          { speaker: "小青原", emotion: "normal", text: "來，妍均回答一下。", lightUp: true, showPortrait: true, showChar: true },
+          { speaker: "陳妍均", emotion: "normal", text: "可以求出函數，再把 f(-2) 代回去。", lightUp: true, showPortrait: false, showChar: true },
+          { speaker: "小青原", emotion: "normal", text: "沒錯！最後一步：f(-2) = (-3)(-4)(-3)，三個負數相乘，答案當然是 36！", lightUp: true, showPortrait: true, showChar: true, addBoardWrong: "f(-2) = (-3)(-4)(-3) = 36" }
+        ],
+        debate: {
+          stmts: [
+            { text: "What does this mean?", weak: false },
+            { text: "三個負數相乘，答案是 36！", weak: true },
+            { text: "完整的 f(x) = (x-1)(x-2)(2x+1)", weak: false }
+          ],
+          bullets: [
+            { id: "b1", name: "負負得正" },
+            { id: "b2", name: "奇數個負數相乘為負數" },
+            { id: "b3", name: "常數項假設" }
+          ],
+          answer: "b2"
+        },
+        afterLines: [
+          { speaker: "小青原", emotion: "panic", text: "可惡……(-3)(-4)(-3) 應該是 -36！", lightUp: true, showPortrait: true, showChar: true }
+        ],
+        fixedBoard: "f(-2) = (-3)(-4)(-3) = -36", ansText: "-36", next: "final"
+      },
+      final: {
+        label: "最終反轉：賴皮大魔王！",
+        tally: 5, boardLines: ["f(x) = (x-1)(x-2)(2x+1)", "f(-2) = -36"], ansText: "-36",
+        lines: [
+          { speaker: "旁白", emotion: "normal", text: "（計槓區「正」字已滿！就在全班準備拍手慶祝小青原再次爆掉的瞬間……）", lightUp: true, showPortrait: false, showChar: false },
+          { speaker: "小青原", emotion: "cheat", text: "欸……最後就讓老師賴這一次，也就這麼一次而已。", lightUp: true, showPortrait: true, showChar: true }
+        ],
+        debate: {
+          stmts: [{ text: "最後就讓老師賴這一次，也就這麼一次而已", weak: true, isFinal: true }],
+          bullets: [
+            { id: "b_fin", name: "正字已集滿 5 槓" },
+            { id: "b_fake", name: "算了吧原諒他" }
+          ],
+          answer: "b_fin"
+        },
+        afterLines: [
+          { speaker: "學生", emotion: "normal", text: "小青原，你再賴皮我們要去 14 樓上智元數學了。", lightUp: true, showPortrait: false, showChar: true },
+          { speaker: "小青原", emotion: "panic", text: "……好啦！！好、好。下一堂課請飲料啦！", lightUp: true, showPortrait: true, showChar: true },
+          { speaker: "旁白", emotion: "normal", text: "恭喜成功處刑小青原。", lightUp: true, showPortrait: false, showChar: false },
+          { speaker: "小青原", emotion: "santa", text: "小青原今天 safe! 啊不對，爆掉了。", lightUp: true, showPortrait: true, showChar: true, showRewardAfter: true }
+        ],
+        next: null
+      }
+    };
+
+    let currentStageKey = "monokuma", mode = "lines", lineIdx = 0, charIdx = 0;
+    let typingTimer = null, isTyping = false, currentBulletIdx = 0, drumAngle = 0;
+
+    function saveProgress(key) {
+      try {
+        localStorage.setItem("xiaoqingyuan_stage", key);
+        const s = STAGES[key];
+        document.getElementById("save-status").textContent = "目前存檔進度：" + (s ? s.label : key);
+      } catch (e) {}
+    }
+
+    function updateTallySVG(count) {
+      for (let i = 1; i <= 5; i++) document.getElementById("s" + i).classList.toggle("active", i <= count);
+    }
+
+    function renderBoard(lines, ansText) {
+      const work = document.getElementById("board-work");
+      work.innerHTML = "";
+      lines.forEach(txt => {
+        const div = document.createElement("div");
+        div.className = "board-line fixed";
+        div.textContent = "✔ " + txt;
+        work.appendChild(div);
+      });
+      document.getElementById("ans-blank").textContent = ansText || "？";
+    }
+
+    function renderEmotion(targetEl, emotionKey) {
+      const val = EMOTION[emotionKey] || EMOTION.normal;
+      if (val.match(/\.(png|jpg|jpeg|webp|gif)$/i)) targetEl.innerHTML = `<img class="sprite-img" src="${val}" alt="${emotionKey}">`;
+      else targetEl.textContent = val;
+    }
+
+    function triggerHop(el) {
+      el.classList.remove("sprite-hop"); void el.offsetWidth; el.classList.add("sprite-hop");
+    }
 
     setTimeout(() => {
       const wrap = document.getElementById("intro-shake-wrap");
       if (wrap) wrap.classList.add("screen-shake");
     }, 1000);
 
-    function triggerHop(el) {
-      el.classList.remove("sprite-hop");
-      void el.offsetWidth;
-      el.classList.add("sprite-hop");
-    }
-
     function enterTrial() {
       document.getElementById("intro-screen").style.display = "none";
       document.getElementById("game-screen").style.display = "block";
-      activeScript = part1Script;
-      currentIndex = 0;
+      document.getElementById("reward-btn").href = REWARD_VIDEO_URL;
+
+      let saved = "monokuma";
+      try {
+        const raw = localStorage.getItem("xiaoqingyuan_stage");
+        if (raw && STAGES[raw]) saved = raw;
+      } catch (e) {}
+      loadStage(saved);
+    }
+
+    function loadStage(stageKey) {
+      currentStageKey = stageKey; mode = "lines"; lineIdx = 0; saveProgress(stageKey);
+      const stage = STAGES[stageKey];
+      updateTallySVG(stage.tally);
+      renderBoard(stage.boardLines, stage.ansText);
+
+      document.getElementById("debate-overlay").classList.remove("active");
+      document.getElementById("reward-overlay").classList.remove("active");
+      document.getElementById("blackboard-area").classList.remove("debate-zoom");
+      document.getElementById("stage-character").classList.remove("debate-zoom");
+      document.getElementById("bottom-ui").classList.remove("hidden");
+
+      const monoStage = document.getElementById("monokuma-stage");
+      monoStage.classList.remove("fade-out");
+      monoStage.classList.toggle("active", !!stage.isMonokuma);
+
       startLine();
     }
 
+    function getActiveLines() {
+      const st = STAGES[currentStageKey];
+      return mode === "lines" ? st.lines : st.afterLines;
+    }
+
     function startLine() {
-      const line = activeScript[currentIndex];
-      const face = EMOTION[line.emotion] || EMOTION.normal;
-
+      const st = STAGES[currentStageKey];
+      const line = getActiveLines()[lineIdx];
       document.getElementById("speaker-name").textContent = line.speaker;
-      const portraitEmoji = document.getElementById("portrait-emoji");
-      portraitEmoji.textContent = face;
 
-      document.getElementById("dark-curtain").classList.toggle("lit", line.lightUp);
-      document.getElementById("portrait-box").classList.toggle("show", line.showPortrait);
-      document.getElementById("blackboard-area").classList.toggle("shifted", line.showPortrait);
-
-      // 「構造假設法！」大字特寫
-      document.getElementById("big-callout").classList.toggle("active", !!line.bigCallout);
-
-      // 黑板顯示第一槓的錯誤假設
-      if (line.showBoardStep) {
-        document.getElementById("board-step").style.display = "block";
-        document.getElementById("board-hint").textContent = "（仔細看黑板上的假設，哪裡寫錯了？）";
-      }
-
-      const stageChar = document.getElementById("stage-character");
-      if (line.showChar) {
-        stageChar.textContent = face;
-        stageChar.classList.add("show");
-        triggerHop(stageChar);
-        triggerHop(portraitEmoji);
+      if (st.isMonokuma) {
+        renderEmotion(document.getElementById("monokuma-emoji"), line.emotion);
+        document.getElementById("dark-curtain").classList.remove("lit");
+        document.getElementById("portrait-box").classList.remove("show");
+        document.getElementById("stage-character").classList.remove("show");
       } else {
-        stageChar.classList.remove("show");
+        const pEmoji = document.getElementById("portrait-emoji");
+        const sChar = document.getElementById("stage-character");
+        renderEmotion(pEmoji, line.emotion);
+        renderEmotion(sChar, line.emotion);
+
+        document.getElementById("dark-curtain").classList.toggle("lit", !!line.lightUp);
+        document.getElementById("portrait-box").classList.toggle("show", !!line.showPortrait);
+        document.getElementById("blackboard-area").classList.toggle("shifted", !!line.showPortrait);
+        document.getElementById("big-callout").classList.toggle("active", !!line.bigCallout);
+
+        if (line.addBoardWrong) {
+          const div = document.createElement("div");
+          div.className = "board-line wrong";
+          div.innerHTML = `${line.addBoardWrong} <span class="weak-badge">發現破綻！</span>`;
+          document.getElementById("board-work").appendChild(div);
+        }
+
+        if (line.showChar) {
+          sChar.classList.add("show"); triggerHop(sChar);
+          if (line.showPortrait) triggerHop(pEmoji);
+        } else {
+          sChar.classList.remove("show");
+        }
       }
 
       const textEl = document.getElementById("dialogue-text");
       const cursorEl = document.getElementById("next-cursor");
-      textEl.textContent = "";
-      cursorEl.style.display = "none";
-      charIndex = 0;
-      isTyping = true;
+      textEl.textContent = ""; cursorEl.style.display = "none";
+      charIdx = 0; isTyping = true;
 
       clearInterval(typingTimer);
       typingTimer = setInterval(() => {
-        if (charIndex < line.text.length) {
-          textEl.textContent += line.text.charAt(charIndex);
-          charIndex++;
-        } else {
-          finishTyping();
-        }
-      }, 45);
+        if (charIdx < line.text.length) { textEl.textContent += line.text.charAt(charIdx); charIdx++; }
+        else finishTyping();
+      }, 34);
     }
 
     function finishTyping() {
-      clearInterval(typingTimer);
-      isTyping = false;
-      document.getElementById("dialogue-text").textContent = activeScript[currentIndex].text;
+      clearInterval(typingTimer); isTyping = false;
+      const line = getActiveLines()[lineIdx];
+      document.getElementById("dialogue-text").textContent = line.text;
       document.getElementById("next-cursor").style.display = "block";
-
-      if (activeScript[currentIndex].showChar) {
-        triggerHop(document.getElementById("stage-character"));
-      }
     }
 
     function handleDialogueClick() {
-      if (isTyping) {
-        finishTyping();
+      if (isTyping) { finishTyping(); return; }
+      const lines = getActiveLines();
+      const line = lines[lineIdx];
+
+      if (line.showRewardAfter) { document.getElementById("reward-overlay").classList.add("active"); return; }
+
+      if (line.fadeOutMono) {
+        const monoStage = document.getElementById("monokuma-stage");
+        monoStage.classList.add("fade-out");
+        document.getElementById("dark-curtain").classList.add("lit");
+        setTimeout(() => { monoStage.classList.remove("active"); loadStage("intro"); }, 950);
         return;
       }
 
-      // 如果這一句結束後要進入無休止議論
-      if (activeScript[currentIndex].startDebateAfter) {
-        document.getElementById("bottom-ui").classList.add("hidden");
+      if (lineIdx + 1 < lines.length) { lineIdx++; startLine(); return; }
+
+      const st = STAGES[currentStageKey];
+      if (mode === "lines") {
+        if (st.debate) startDebate();
+        else if (st.next) loadStage(st.next);
+      } else if (st.next) loadStage(st.next);
+    }
+
+    function startDebate() {
+      const st = STAGES[currentStageKey];
+      document.getElementById("bottom-ui").classList.add("hidden");
+      document.getElementById("big-callout").classList.remove("active");
+
+      // 討論時間隱藏左方角色格並放大黑板與小青原
+      document.getElementById("portrait-box").classList.remove("show");
+      document.getElementById("blackboard-area").classList.remove("shifted");
+      document.getElementById("blackboard-area").classList.add("debate-zoom");
+      document.getElementById("stage-character").classList.add("show", "debate-zoom");
+
+      const banner = document.getElementById("debate-banner");
+      banner.classList.add("active");
+      setTimeout(() => {
+        banner.classList.remove("active");
+        const container = document.getElementById("debate-stmts");
+        container.innerHTML = "";
+        st.debate.stmts.forEach((item, idx) => {
+          const d = document.createElement("div");
+          d.className = "floating-stmt" + (item.weak ? " weakpoint" : "");
+          d.id = item.isFinal ? "stmt-final" : ("stmt-" + (idx + 1));
+          d.textContent = item.text;
+          d.onclick = () => shootStatement(item.weak);
+          container.appendChild(d);
+        });
+        currentBulletIdx = 0;
+        document.getElementById("bullet-shell").textContent = st.debate.bullets[0].name;
         document.getElementById("debate-overlay").classList.add("active");
-        return;
-      }
-
-      currentIndex++;
-      if (currentIndex < activeScript.length) {
-        startLine();
-      } else {
-        currentIndex = 0;
-        startLine();
-      }
+      }, 900);
     }
 
-    // 切換左下角言彈
     function nextBullet() {
+      const bullets = STAGES[currentStageKey].debate.bullets;
       currentBulletIdx = (currentBulletIdx + 1) % bullets.length;
-      document.getElementById("bullet-capsule").textContent = bullets[currentBulletIdx].name;
+      drumAngle += 60;
+      document.getElementById("revolver-btn").style.transform = `rotate(${drumAngle}deg)`;
+      document.getElementById("bullet-shell").textContent = bullets[currentBulletIdx].name;
     }
 
-    // 射擊發言
-    function shootStatement(isWeakpoint) {
-      const currentBullet = bullets[currentBulletIdx];
-      if (isWeakpoint && currentBullet.id === "factor") {
-        // 論破成功！
+    function shootStatement(isWeak) {
+      const st = STAGES[currentStageKey];
+      const chosen = st.debate.bullets[currentBulletIdx];
+      playSE("seBullet");
+
+      if (isWeak && chosen.id === st.debate.answer) {
+        playSE("seRonpa");
         document.getElementById("debate-overlay").classList.remove("active");
+        document.getElementById("blackboard-area").classList.remove("debate-zoom");
+        document.getElementById("stage-character").classList.remove("debate-zoom");
+
         const cutin = document.getElementById("ronpa-cutin");
+        if (RONPA_IMAGE_URL) {
+          document.getElementById("ronpa-custom-img").src = RONPA_IMAGE_URL;
+          document.getElementById("ronpa-custom-img").style.display = "block";
+          document.getElementById("ronpa-css-fallback").style.display = "none";
+          document.getElementById("ronpa-caption-text").style.display = "none";
+        }
         cutin.classList.add("active");
 
-        // 計槓亮起第 1 橫
-        tallyCount = 1;
-        document.getElementById("s1").classList.add("active");
+        updateTallySVG(Math.min(5, st.tally + 1));
 
         setTimeout(() => {
           cutin.classList.remove("active");
+          const newBoard = [...st.boardLines];
+          if (st.fixedBoard) newBoard.push(st.fixedBoard);
+          renderBoard(newBoard, st.ansText);
+
+          mode = "afterLines"; lineIdx = 0;
           document.getElementById("bottom-ui").classList.remove("hidden");
-          activeScript = afterRonpaScript;
-          currentIndex = 0;
           startLine();
-        }, 1600);
+        }, 1450);
       } else {
-        // 選錯言彈或打錯句子
-        alert("你要不要聽聽看你在說什麼？\n（提示：把左下角言彈切換到【f(1)=f(2)=0 與三次多項式】，再點擊黃色破綻發言！）");
+        playSE("seWrong");
+        document.getElementById("wrong-toast").classList.add("active");
       }
     }
-  </script>
 
+    function closeWrongToast() { document.getElementById("wrong-toast").classList.remove("active"); }
+    function openMenu() { document.getElementById("menu-modal").classList.add("active"); }
+    function closeMenu() { document.getElementById("menu-modal").classList.remove("active"); }
+    function closeTutorial() { document.getElementById("tutorial-modal").classList.remove("active"); }
+    function openTutorialFromMenu() { closeMenu(); document.getElementById("tutorial-modal").classList.add("active"); }
+    function jumpToStage(key) { closeMenu(); loadStage(key); }
+
+    // 再玩一次：清除存檔並回到「數學裁判 / 開庭！」開場畫面
+    function restartAll() {
+      try { localStorage.removeItem("xiaoqingyuan_stage"); } catch (e) {}
+      document.getElementById("reward-overlay").classList.remove("active");
+      document.getElementById("game-screen").style.display = "none";
+      document.getElementById("intro-screen").style.display = "flex";
+    }
+  </script>
 </body>
 </html>
+'''
+
+with open("index.html", "w", encoding="utf-8") as f:
+    f.write(html_content)
+
+print("index.html v2 generated successfully.")
